@@ -104,8 +104,8 @@ function collectParams() {
   params.culture_mode  = document.getElementById("culture_mode").value;
   params.vmax_mode = document.getElementById("vmax_mode").value;
   params.control_mode = document.getElementById("control_mode").value;
-  params.control_variable = document.getElementById("control_variable").value;
-  params.control_action = document.getElementById("control_action").value;
+  params.control_variable = "S";
+  params.control_action = "book";
   return params;
 }
 
@@ -119,34 +119,25 @@ function syncOutputs() {
 }
 
 function actuatorMeta(cultureMode) {
-  if (cultureMode === "continuous") {
-    return {
-      variable: "D",
-      label: "Dilucion D",
-      unit: " h⁻¹",
-      min: 0.01,
-      max: 1.5,
-      step: 0.01,
-    };
-  }
   return {
-    variable: "F",
-    label: "Caudal F",
-    unit: " L/h",
-    min: 0,
-    max: 2,
+    variable: "D",
+    label: "Dilucion D",
+    unit: " h⁻¹",
+    min: 0.01,
+    max: 1.5,
     step: 0.01,
   };
 }
 
 function controlledVariableMeta(variable) {
-  if (variable === "X") return { label: "Biomasa X", unit: "g/L" };
-  if (variable === "P") return { label: "Producto P", unit: "g/L" };
   return { label: "Sustrato S", unit: "g/L" };
 }
 
 function controlIsActive(cultureMode = document.getElementById("culture_mode").value) {
-  return cultureMode !== "batch" && document.getElementById("control_mode").value !== "off";
+  const model = document.getElementById("growth_model").value;
+  return cultureMode === "continuous"
+    && ["monod", "haldane"].includes(model)
+    && document.getElementById("control_mode").value !== "off";
 }
 
 function syncControlBounds() {
@@ -161,7 +152,7 @@ function syncControlBounds() {
   minInput.max = meta.max;
   minInput.step = meta.step;
   maxInput.min = meta.min;
-  maxInput.max = cultureMode === "continuous" ? 1.5 : 3;
+  maxInput.max = 1.5;
   maxInput.step = meta.step;
 
   if (Number(minInput.value) < Number(minInput.min)) minInput.value = minInput.min;
@@ -181,7 +172,8 @@ function updateConditionalControls() {
   const productMode = document.getElementById("product_mode").value;
   const cultureMode = document.getElementById("culture_mode").value;
   const vmaxMode = document.getElementById("vmax_mode").value;
-  const controlMode = document.getElementById("control_mode").value;
+  const controlSelect = document.getElementById("control_mode");
+  let controlMode = controlSelect.value;
   const volumeLabel = document.getElementById("working-volume-label");
 
   if (volumeLabel) {
@@ -192,6 +184,12 @@ function updateConditionalControls() {
   }
 
   syncControlBounds();
+
+  const controlAvailable = cultureMode === "continuous" && ["monod", "haldane"].includes(model);
+  if (!controlAvailable && controlMode !== "off") {
+    controlSelect.value = "off";
+    controlMode = "off";
+  }
 
   document.querySelectorAll(".parameter-conditional").forEach((node) => {
     let isActive = true;
@@ -224,14 +222,14 @@ function updateConditionalControls() {
     vCard.classList.toggle("parameter-hidden", cultureMode !== "fedbatch");
   }
 
-  const controlActive = controlMode !== "off" && cultureMode !== "batch";
+  const controlActive = controlAvailable && controlMode !== "off";
   const controlCard = document.getElementById("control-output-card");
   const controlPlotCard = document.getElementById("control-plot-card");
   if (controlCard) controlCard.classList.toggle("parameter-hidden", !controlActive);
   if (controlPlotCard) controlPlotCard.classList.toggle("parameter-hidden", !controlActive);
 
   const actuator = actuatorMeta(cultureMode);
-  const variable = controlledVariableMeta(document.getElementById("control_variable").value);
+  const variable = controlledVariableMeta("S");
   const controlOutputLabel = document.getElementById("control-output-label");
   const controlPlotTitle = document.getElementById("control-plot-title");
   const controlPlotDescription = document.getElementById("control-plot-description");
@@ -239,17 +237,20 @@ function updateConditionalControls() {
   if (controlPlotTitle) controlPlotTitle.textContent = `Seguimiento de ${variable.label}`;
   if (controlPlotDescription) {
     controlPlotDescription.textContent =
-      `Compara ${variable.label} con su setpoint y la accion aplicada sobre ${actuator.variable}.`;
+      `Usa e(t)=S(t)-Sset y aplica D(t)=Dhat+Kc·e(t), con saturacion fisica en la dilucion.`;
   }
 }
 
 function updateCultureText(model, productMode, cultureMode) {
   const hasDeathTerm = model === "monod_cell_death";
   const hasDilution  = cultureMode === "fedbatch" || cultureMode === "continuous";
+  const controlDrivenDilution = cultureMode === "continuous" && controlIsActive(cultureMode);
   const dilutionTerm =
     cultureMode === "fedbatch"
       ? `<span class="frac"><span class="top">F</span><span class="bottom">V</span></span>`
-      : "D";
+      : controlDrivenDilution
+        ? "D(t)"
+        : "D";
 
   // System title
   const titleEl = document.getElementById("system-title");
@@ -332,10 +333,9 @@ function updateInsight(summary, params) {
   let message;
   const { culture_mode, growth_model, mu_max, Ki, S0, kd, Kip, kp } = params;
 
-  if (params.control_mode !== "off" && culture_mode !== "batch") {
-    const variable = controlledVariableMeta(params.control_variable);
+  if (controlIsActive(culture_mode)) {
     const actuator = actuatorMeta(culture_mode);
-    message = `El control proporcional actua sobre ${actuator.variable} para seguir el setpoint de ${variable.label}. El actuador final fue ${fmt(summary.final_actuator, 3, actuator.unit)}.`;
+    message = `El lazo cerrado usa e(t)=S-Sset y ajusta D(t)=Dhat+Kc·e(t). El valor final de la dilucion fue ${fmt(summary.final_actuator, 3, actuator.unit)}.`;
   } else if (culture_mode === "continuous") {
     if (params.D >= mu_max * 0.9) {
       message = `La tasa de dilución está cerca del lavado (D ≈ μmax). Si D supera μ, la biomasa tenderá a cero.`;
@@ -626,7 +626,7 @@ function renderControlPlot(series, params) {
     return;
   }
 
-  const variable = controlledVariableMeta(params.control_variable);
+  const variable = controlledVariableMeta("S");
   const actuator = actuatorMeta(params.culture_mode);
   const actuatorRange = computeAxisRange(series.actuator, { includeZero: true, minPad: 0.02 });
 
@@ -638,7 +638,7 @@ function renderControlPlot(series, params) {
     },
     {
       x: series.t, y: series.setpoint,
-      name: `SP ${params.control_variable}`, type: "scatter", mode: "lines",
+      name: "Sset", type: "scatter", mode: "lines",
       line: { color: C.kinetics, width: 2, dash: "dash" },
     },
     {
@@ -700,10 +700,13 @@ function updateReactorMode(mode) {
   svg.classList.remove("mode-batch", "mode-fedbatch", "mode-continuous");
   svg.classList.add(`mode-${mode}`);
   if (eq) {
+    const controlledContinuous = mode === "continuous" && controlIsActive(mode);
     const labels = {
       batch:      "Sin flujos \xB7 V constante",
       fedbatch:   "dV/dt = F \xB7 D(t) = F/V(t) decrece",
-      continuous: "Fin = Fout \xB7 D = F/V = cte.",
+      continuous: controlledContinuous
+        ? "Fin = Fout \xB7 D(t) ajustada por control"
+        : "Fin = Fout \xB7 D = F/V = cte.",
     };
     eq.textContent = labels[mode] ?? "";
   }
@@ -725,6 +728,7 @@ function enforceVolumeConstraint() {
 
 function handleControlChange() {
   updateConditionalControls();
+  updateReactorMode(document.getElementById("culture_mode").value);
   syncOutputs();
   debouncedRun();
 }
@@ -777,8 +781,6 @@ document.getElementById("culture_mode").addEventListener("input", () => {
 });
 
 document.getElementById("control_mode").addEventListener("input", handleControlChange);
-document.getElementById("control_variable").addEventListener("input", handleControlChange);
-document.getElementById("control_action").addEventListener("input", handleControlChange);
 
 // ── Guide section toggle ──────────────────────────────────────────────────────
 (function () {

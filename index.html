@@ -347,49 +347,34 @@
         <section class="panel-section">
           <div class="section-title">
             <h2>Control</h2>
-            <p>Realimentacion opcional sobre el actuador del reactor.</p>
+            <p>Control proporcional en quimiostato con D(t) segun el error en S.</p>
           </div>
           <div class="control-list">
-            <label class="control parameter-conditional" data-culture="fedbatch,continuous">
+            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane">
               <span>Esquema de control</span>
               <select id="control_mode" class="select-control">
                 <option value="off" selected>Sin control</option>
                 <option value="proportional">Proporcional (P)</option>
               </select>
             </label>
-            <label class="control parameter-conditional" data-culture="fedbatch,continuous" data-control="active">
-              <span>Variable controlada</span>
-              <select id="control_variable" class="select-control">
-                <option value="X">Biomasa X</option>
-                <option value="S" selected>Sustrato S</option>
-                <option value="P">Producto P</option>
-              </select>
-            </label>
-            <label class="control parameter-conditional" data-culture="fedbatch,continuous" data-control="active">
-              <span>Accion del controlador</span>
-              <select id="control_action" class="select-control">
-                <option value="direct" selected>Directa</option>
-                <option value="reverse">Reversa</option>
-              </select>
-            </label>
-            <label class="control parameter-conditional" data-culture="fedbatch,continuous" data-control="active">
-              <span>Setpoint</span>
+            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+              <span>S<sub>set</sub> (g/L)</span>
               <input id="control_setpoint" type="range" min="0" max="100" step="0.1" value="5">
               <output for="control_setpoint" id="control_setpoint_value"></output>
             </label>
-            <label class="control parameter-conditional" data-culture="fedbatch,continuous" data-control="active">
-              <span>Kc</span>
-              <input id="control_kc" type="range" min="0" max="5" step="0.05" value="0.6">
+            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+              <span>K<sub>c</sub> (h<sup>-1</sup> / (g/L))</span>
+              <input id="control_kc" type="range" min="-0.2" max="0.2" step="0.001" value="-0.02">
               <output for="control_kc" id="control_kc_value"></output>
             </label>
-            <label class="control parameter-conditional" data-culture="fedbatch,continuous" data-control="active">
-              <span id="control-min-label">Actuador minimo</span>
-              <input id="control_min" type="range" min="0" max="2" step="0.01" value="0.05">
+            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+              <span id="control-min-label">D minimo</span>
+              <input id="control_min" type="range" min="0.01" max="1.5" step="0.01" value="0.05">
               <output for="control_min" id="control_min_value"></output>
             </label>
-            <label class="control parameter-conditional" data-culture="fedbatch,continuous" data-control="active">
-              <span id="control-max-label">Actuador maximo</span>
-              <input id="control_max" type="range" min="0.01" max="3" step="0.01" value="1.2">
+            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+              <span id="control-max-label">D maximo</span>
+              <input id="control_max" type="range" min="0.01" max="1.5" step="0.01" value="0.95">
               <output for="control_max" id="control_max_value"></output>
             </label>
           </div>

@@ -101,15 +101,14 @@ def rhs(
 
 
 def control_enabled(params: dict) -> bool:
-    return params.get("culture_mode") in {"fedbatch", "continuous"} and params.get("control_mode") != "off"
+    return (
+        params.get("culture_mode") == "continuous"
+        and params.get("growth_model") in {"monod", "haldane"}
+        and params.get("control_mode") != "off"
+    )
 
 
 def controlled_variable_value(x: float, s: float, p: float, params: dict) -> float:
-    variable = params.get("control_variable", "S")
-    if variable == "X":
-        return x
-    if variable == "P":
-        return p
     return s
 
 
@@ -118,18 +117,14 @@ def controller_output(x: float, s: float, p: float, params: dict) -> float | Non
     if mode == "batch":
         return None
 
-    if mode == "continuous":
-        base_value = params.get("D", 0.0)
-    else:
-        base_value = params.get("F", 0.0)
+    base_value = params.get("D", 0.0)
 
     if not control_enabled(params):
         return base_value
 
     pv = controlled_variable_value(x, s, p, params)
-    error = params.get("control_setpoint", 0.0) - pv
-    sign = 1.0 if params.get("control_action") == "direct" else -1.0
-    command = base_value + sign * params.get("control_kc", 0.0) * error
+    error = pv - params.get("control_setpoint", 0.0)
+    command = base_value + params.get("control_kc", 0.0) * error
     lower = min(params.get("control_min", 0.0), params.get("control_max", 0.0))
     upper = max(params.get("control_min", 0.0), params.get("control_max", 0.0))
     return max(lower, min(command, upper))
