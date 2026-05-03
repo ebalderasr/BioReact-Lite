@@ -20,6 +20,8 @@ const controls = [
   "t_final",
   "control_setpoint",
   "control_kc",
+  "control_tau_i",
+  "control_tau_d",
   "control_min",
   "control_max",
 ];
@@ -133,6 +135,43 @@ function controlledVariableMeta(variable) {
   return { label: "Sustrato S", unit: "g/L" };
 }
 
+function controlModeMeta(controlMode) {
+  if (controlMode === "integral") {
+    return {
+      label: "Integral (I)",
+      equation: "D(t) = D&#770; + <span class=\"frac\"><span class=\"top\">K<sub>c</sub></span><span class=\"bottom\">&tau;<sub>I</sub></span></span>&int;<sub>0</sub><sup>t</sup>E(&xi;) d&xi;",
+    };
+  }
+  if (controlMode === "derivative") {
+    return {
+      label: "Derivativo (D)",
+      equation: "D(t) = D&#770; + K<sub>c</sub>&tau;<sub>D</sub><span class=\"frac\"><span class=\"top\">dE</span><span class=\"bottom\">dt</span></span>",
+    };
+  }
+  if (controlMode === "pi") {
+    return {
+      label: "PI",
+      equation: "D(t) = D&#770; + K<sub>c</sub>E(t) + <span class=\"frac\"><span class=\"top\">K<sub>c</sub></span><span class=\"bottom\">&tau;<sub>I</sub></span></span>&int;<sub>0</sub><sup>t</sup>E(&xi;) d&xi;",
+    };
+  }
+  if (controlMode === "pd") {
+    return {
+      label: "PD",
+      equation: "D(t) = D&#770; + K<sub>c</sub>E(t) + K<sub>c</sub>&tau;<sub>D</sub><span class=\"frac\"><span class=\"top\">dE</span><span class=\"bottom\">dt</span></span>",
+    };
+  }
+  if (controlMode === "pid") {
+    return {
+      label: "PID",
+      equation: "D(t) = D&#770; + K<sub>c</sub>E(t) + <span class=\"frac\"><span class=\"top\">K<sub>c</sub></span><span class=\"bottom\">&tau;<sub>I</sub></span></span>&int;<sub>0</sub><sup>t</sup>E(&xi;) d&xi; + K<sub>c</sub>&tau;<sub>D</sub><span class=\"frac\"><span class=\"top\">dE</span><span class=\"bottom\">dt</span></span>",
+    };
+  }
+  return {
+    label: "Proporcional (P)",
+    equation: "D(t) = D&#770; + K<sub>c</sub>E(t)",
+  };
+}
+
 function controlIsActive(cultureMode = document.getElementById("culture_mode").value) {
   const model = document.getElementById("growth_model").value;
   return cultureMode === "continuous"
@@ -210,6 +249,11 @@ function updateConditionalControls() {
       isActive = isActive && controlMode !== "off";
     }
 
+    if (node.dataset.controlModes) {
+      const allowedModes = node.dataset.controlModes.split(",");
+      isActive = isActive && allowedModes.includes(controlMode);
+    }
+
     node.classList.toggle("parameter-hidden", !isActive);
     node.querySelectorAll("input, select").forEach((input) => {
       input.disabled = !isActive;
@@ -236,9 +280,12 @@ function updateConditionalControls() {
   if (controlOutputLabel) controlOutputLabel.textContent = `${actuator.label} final`;
   if (controlPlotTitle) controlPlotTitle.textContent = `Seguimiento de ${variable.label}`;
   if (controlPlotDescription) {
+    const controlMeta = controlModeMeta(controlMode);
     controlPlotDescription.textContent =
-      `Usa e(t)=S(t)-Sset y aplica D(t)=Dhat+Kc·e(t), con saturacion fisica en la dilucion.`;
+      `Ley activa: ${controlMeta.label}. Se usa E(t)=S(t)-Sset y la dilucion se satura entre Dmin y Dmax.`;
   }
+
+  updateControlText(model, cultureMode);
 }
 
 function updateCultureText(model, productMode, cultureMode) {
@@ -297,6 +344,22 @@ function updateCultureText(model, productMode, cultureMode) {
   }
 }
 
+function updateControlText(model, cultureMode) {
+  const errorEl = document.getElementById("control-error-equation");
+  const lawEl = document.getElementById("control-law-equation");
+  if (!errorEl || !lawEl) return;
+
+  const active = controlIsActive(cultureMode) && ["monod", "haldane"].includes(model);
+  errorEl.classList.toggle("parameter-hidden", !active);
+  lawEl.classList.toggle("parameter-hidden", !active);
+  if (!active) return;
+
+  const controlMode = document.getElementById("control_mode").value;
+  const controlMeta = controlModeMeta(controlMode);
+  errorEl.innerHTML = "E(t) = S(t) - S&#770;";
+  lawEl.innerHTML = controlMeta.equation;
+}
+
 function updateModelText(model, productMode, cultureMode) {
   const meta = modelMeta[model];
   const modelStatus = document.getElementById("model-status");
@@ -312,6 +375,7 @@ function updateModelText(model, productMode, cultureMode) {
   document.getElementById("equation-label").innerHTML       = meta.equationHtml;
   document.getElementById("equation-description").textContent = meta.description;
   updateCultureText(model, productMode, cultureMode);
+  updateControlText(model, cultureMode);
   document.getElementById("product-mode-equation").innerHTML =
     productMode === "none"
       ? "q<sub>p</sub> = 0"
@@ -335,7 +399,8 @@ function updateInsight(summary, params) {
 
   if (controlIsActive(culture_mode)) {
     const actuator = actuatorMeta(culture_mode);
-    message = `El lazo cerrado usa e(t)=S-Sset y ajusta D(t)=Dhat+Kc·e(t). El valor final de la dilucion fue ${fmt(summary.final_actuator, 3, actuator.unit)}.`;
+    const controlMeta = controlModeMeta(params.control_mode);
+    message = `El lazo cerrado usa ${controlMeta.label} sobre D(t), con error E(t)=S-Sset. La dilucion final fue ${fmt(summary.final_actuator, 3, actuator.unit)}.`;
   } else if (culture_mode === "continuous") {
     if (params.D >= mu_max * 0.9) {
       message = `La tasa de dilución está cerca del lavado (D ≈ μmax). Si D supera μ, la biomasa tenderá a cero.`;

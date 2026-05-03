@@ -112,22 +112,41 @@ def controlled_variable_value(x: float, s: float, p: float, params: dict) -> flo
     return s
 
 
-def controller_output(x: float, s: float, p: float, params: dict) -> float | None:
+def control_terms(error: float, integral_value: float, derivative_value: float, params: dict) -> tuple[float, float, float]:
+    mode = params.get("control_mode")
+    kc = params.get("control_kc", 0.0)
+    tau_i = max(params.get("control_tau_i", 0.0), 1e-9)
+    tau_d = max(params.get("control_tau_d", 0.0), 0.0)
+
+    p_term = kc * error if mode in {"proportional", "pi", "pd", "pid"} else 0.0
+    i_term = (kc / tau_i) * integral_value if mode in {"integral", "pi", "pid"} else 0.0
+    d_term = kc * tau_d * derivative_value if mode in {"derivative", "pd", "pid"} else 0.0
+    return p_term, i_term, d_term
+
+
+def controller_output(
+    x: float,
+    s: float,
+    p: float,
+    params: dict,
+    integral_value: float = 0.0,
+    derivative_value: float = 0.0,
+) -> tuple[float | None, float, float, float, float]:
     mode = params.get("culture_mode")
     if mode == "batch":
-        return None
+        return None, 0.0, 0.0, 0.0, 0.0
 
     base_value = params.get("D", 0.0)
+    error = controlled_variable_value(x, s, p, params) - params.get("control_setpoint", 0.0)
 
     if not control_enabled(params):
-        return base_value
+        return base_value, error, 0.0, 0.0, 0.0
 
-    pv = controlled_variable_value(x, s, p, params)
-    error = pv - params.get("control_setpoint", 0.0)
-    command = base_value + params.get("control_kc", 0.0) * error
+    p_term, i_term, d_term = control_terms(error, integral_value, derivative_value, params)
+    command = base_value + p_term + i_term + d_term
     lower = min(params.get("control_min", 0.0), params.get("control_max", 0.0))
     upper = max(params.get("control_min", 0.0), params.get("control_max", 0.0))
-    return max(lower, min(command, upper))
+    return max(lower, min(command, upper)), error, p_term, i_term, d_term
 
 
 def use_vmax(params: dict) -> bool:
@@ -221,7 +240,13 @@ def simulate(params: dict) -> dict:
     mode = params.get("culture_mode", "batch")
     v = params.get("V_working", 1.0)
 
-    initial_command = controller_output(x, s, p, params)
+    integral_value = 0.0
+    derivative_value = 0.0
+    error_prev = controlled_variable_value(x, s, p, params) - params.get("control_setpoint", 0.0)
+
+    initial_command, initial_error, initial_p_term, initial_i_term, initial_d_term = controller_output(
+        x, s, p, params, integral_value, derivative_value
+    )
     initial_dilution = dilution_rate(initial_command, params, mode, v, dt)
     initial_mu = growth_mu(s, p, params)
     initial_qp = qp_value(initial_mu, params)
@@ -241,6 +266,10 @@ def simulate(params: dict) -> dict:
     controlled_values = [controlled_variable_value(x, s, p, params)]
     setpoints = [params.get("control_setpoint", 0.0)]
     actuator_values = [initial_command if mode == "continuous" else flow_rates[-1]]
+    errors = [initial_error]
+    p_terms = [initial_p_term]
+    i_terms = [initial_i_term]
+    d_terms = [initial_d_term]
 
     depletion_time = None
     n_steps = int(math.ceil(t_final / dt))
@@ -248,10 +277,20 @@ def simulate(params: dict) -> dict:
     for step in range(1, n_steps + 1):
         current_time = min(step * dt, t_final)
         step_dt = current_time - times[-1]
-        command = controller_output(x, s, p, params)
+        error = controlled_variable_value(x, s, p, params) - params.get("control_setpoint", 0.0)
+        if control_enabled(params):
+            integral_value = max(min(integral_value + 0.5 * step_dt * (error_prev + error), 100.0), -100.0)
+            derivative_value = (error - error_prev) / step_dt if step_dt > 0 else 0.0
+        else:
+            integral_value = 0.0
+            derivative_value = 0.0
+        command, _, p_term, i_term, d_term = controller_output(
+            x, s, p, params, integral_value, derivative_value
+        )
         x, s, p, mu, qp, dx_dt, ds_dt, dp_dt, v, actuator_value = rk4_step(
             x, s, p, params, step_dt, v, command
         )
+        error_prev = error
 
         times.append(current_time)
         biomass.append(x)
@@ -277,6 +316,10 @@ def simulate(params: dict) -> dict:
         controlled_values.append(controlled_variable_value(x, s, p, params))
         setpoints.append(params.get("control_setpoint", 0.0))
         actuator_values.append(actuator_value if mode != "batch" else 0.0)
+        errors.append(controlled_values[-1] - setpoints[-1])
+        p_terms.append(p_term)
+        i_terms.append(i_term)
+        d_terms.append(d_term)
 
         if depletion_time is None and s <= max(0.02 * params["S0"], 0.05):
             depletion_time = current_time
@@ -298,6 +341,10 @@ def simulate(params: dict) -> dict:
             "controlled": controlled_values,
             "setpoint": setpoints,
             "actuator": actuator_values,
+            "error": errors,
+            "u_p": p_terms,
+            "u_i": i_terms,
+            "u_d": d_terms,
         },
         "summary": {
             "final_X": biomass[-1],
@@ -307,6 +354,7 @@ def simulate(params: dict) -> dict:
             "depletion_time": depletion_time,
             "final_V": volumes[-1] if mode == "fedbatch" else None,
             "final_actuator": actuator_values[-1] if mode != "batch" else None,
+            "final_error": errors[-1],
         },
     }
 

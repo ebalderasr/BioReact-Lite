@@ -480,6 +480,29 @@ a { color: inherit; }
   padding-left: 13px;
 }
 
+.number-control {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--md-shape-extra-small);
+  border: 1px solid var(--md-outline);
+  background: transparent;
+  color: var(--md-on-surface);
+  font: inherit;
+  font-size: 0.9rem;
+  transition: border-color 150ms ease;
+}
+
+.number-control:hover {
+  border-color: var(--md-on-surface);
+}
+
+.number-control:focus {
+  outline: none;
+  border: 2px solid var(--md-primary);
+  padding-left: 13px;
+}
+
 /* ── Output badge ───────────────────────────────────────── */
 .control output {
   justify-self: end;

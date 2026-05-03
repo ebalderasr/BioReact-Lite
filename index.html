@@ -42,7 +42,7 @@
         <p class="lede">
           Explora la cinetica de crecimiento microbiano en cultivo batch, fed-batch y continuo
           directamente en el navegador. Ajusta parametros fisiologicos, sigue biomasa,
-          sustrato, producto y activa un esquema de control para manipular D o F.
+          sustrato, producto y activa un esquema de control para ajustar D(t) en quimiostato.
         </p>
       </div>
       <div class="hero-card">
@@ -347,7 +347,7 @@
         <section class="panel-section">
           <div class="section-title">
             <h2>Control</h2>
-            <p>Control proporcional en quimiostato con D(t) segun el error en S.</p>
+            <p>Lazo cerrado en quimiostato con error E(t)=S(t)-S&#770; y D(t) como variable manipulada.</p>
           </div>
           <div class="control-list">
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane">
@@ -355,6 +355,11 @@
               <select id="control_mode" class="select-control">
                 <option value="off" selected>Sin control</option>
                 <option value="proportional">Proporcional (P)</option>
+                <option value="integral">Integral (I)</option>
+                <option value="derivative">Derivativo (D)</option>
+                <option value="pi">PI</option>
+                <option value="pd">PD</option>
+                <option value="pid">PID</option>
               </select>
             </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
@@ -364,8 +369,15 @@
             </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
               <span>K<sub>c</sub> (h<sup>-1</sup> / (g/L))</span>
-              <input id="control_kc" type="range" min="-0.2" max="0.2" step="0.001" value="-0.02">
-              <output for="control_kc" id="control_kc_value"></output>
+              <input id="control_kc" class="number-control" type="number" step="any" value="-0.02">
+            </label>
+            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active" data-control-modes="integral,pi,pid">
+              <span>&tau;<sub>I</sub> (h)</span>
+              <input id="control_tau_i" class="number-control" type="number" min="0.001" step="any" value="6">
+            </label>
+            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active" data-control-modes="derivative,pd,pid">
+              <span>&tau;<sub>D</sub> (h)</span>
+              <input id="control_tau_d" class="number-control" type="number" min="0" step="any" value="0.45">
             </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
               <span id="control-min-label">D minimo</span>
@@ -463,7 +475,7 @@
                 <span class="guide-topic">Balances de masa</span>
                 <span class="guide-topic">Modos de cultivo</span>
                 <span class="guide-topic">Integracion numerica RK4</span>
-                <span class="guide-topic">Control proporcional</span>
+                <span class="guide-topic">Control P, I y D</span>
               </div>
             </div>
             <div class="guide-banner-action">
@@ -507,6 +519,12 @@
               </div>
               <div class="textbook-equation" id="product-mode-equation">
                 q<sub>p</sub> = &alpha;&mu;
+              </div>
+              <div class="textbook-equation parameter-hidden" id="control-error-equation">
+                E(t) = S(t) - S&#770;
+              </div>
+              <div class="textbook-equation parameter-hidden" id="control-law-equation">
+                D(t) = D&#770; + K<sub>c</sub>E(t)
               </div>
             </div>
           </article>

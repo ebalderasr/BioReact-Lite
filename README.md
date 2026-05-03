@@ -7,9 +7,10 @@
 - Simula cultivo `batch`, `fed-batch` y `continuo`.
 - Permite cambiar el modelo de crecimiento e inhibicion.
 - Calcula biomasa, sustrato, producto, volumen, tasas y dilucion en el navegador.
-- Añade un esquema opcional de control proporcional para quimiostato con:
+- Añade esquemas opcionales de control `P`, `I`, `D`, `PI`, `PD` y `PID` para quimiostato con:
   - error `e(t)=S(t)-S_set`
-  - ley `D(t)=D_hat+Kc·e(t)`
+  - variable manipulada `D(t)`
+  - `Kc` editable como valor numerico libre
   - alcance actual: solo cineticas `Monod` y `Haldane`
 
 Cuando el control esta apagado, el comportamiento busca conservar la experiencia base de `MicrobialKineticsLab`.
