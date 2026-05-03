@@ -124,6 +124,20 @@ def control_terms(error: float, integral_value: float, derivative_value: float, 
     return p_term, i_term, d_term
 
 
+def control_bias_from_initial_condition(
+    initial_d0: float,
+    error: float,
+    integral_value: float,
+    derivative_value: float,
+    params: dict,
+) -> float:
+    if not control_enabled(params):
+        return initial_d0
+
+    p_term, i_term, d_term = control_terms(error, integral_value, derivative_value, params)
+    return initial_d0 - (p_term + i_term + d_term)
+
+
 def controller_output(
     x: float,
     s: float,
@@ -131,12 +145,13 @@ def controller_output(
     params: dict,
     integral_value: float = 0.0,
     derivative_value: float = 0.0,
+    control_bias: float | None = None,
 ) -> tuple[float | None, float, float, float, float]:
     mode = params.get("culture_mode")
     if mode == "batch":
         return None, 0.0, 0.0, 0.0, 0.0
 
-    base_value = params.get("D", 0.0)
+    base_value = params.get("D", 0.0) if control_bias is None else control_bias
     error = controlled_variable_value(x, s, p, params) - params.get("control_setpoint", 0.0)
 
     if not control_enabled(params):
@@ -243,9 +258,10 @@ def simulate(params: dict) -> dict:
     integral_value = 0.0
     derivative_value = 0.0
     error_prev = controlled_variable_value(x, s, p, params) - params.get("control_setpoint", 0.0)
+    control_bias = control_bias_from_initial_condition(params.get("D", 0.0), error_prev, integral_value, derivative_value, params)
 
     initial_command, initial_error, initial_p_term, initial_i_term, initial_d_term = controller_output(
-        x, s, p, params, integral_value, derivative_value
+        x, s, p, params, integral_value, derivative_value, control_bias
     )
     initial_dilution = dilution_rate(initial_command, params, mode, v, dt)
     initial_mu = growth_mu(s, p, params)
@@ -285,7 +301,7 @@ def simulate(params: dict) -> dict:
             integral_value = 0.0
             derivative_value = 0.0
         command, _, p_term, i_term, d_term = controller_output(
-            x, s, p, params, integral_value, derivative_value
+            x, s, p, params, integral_value, derivative_value, control_bias
         )
         x, s, p, mu, qp, dx_dt, ds_dt, dp_dt, v, actuator_value = rk4_step(
             x, s, p, params, step_dt, v, command

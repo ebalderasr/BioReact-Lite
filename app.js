@@ -233,6 +233,7 @@ function updateConditionalControls() {
   const controlSelect = document.getElementById("control_mode");
   let controlMode = controlSelect.value;
   const volumeLabel = document.getElementById("working-volume-label");
+  const dilutionLabel = document.getElementById("d-parameter-label");
 
   if (volumeLabel) {
     volumeLabel.innerHTML =
@@ -247,6 +248,11 @@ function updateConditionalControls() {
   if (!controlAvailable && controlMode !== "off") {
     controlSelect.value = "off";
     controlMode = "off";
+  }
+  const controlActive = controlAvailable && controlMode !== "off";
+
+  if (dilutionLabel) {
+    dilutionLabel.innerHTML = controlActive ? "D<sub>0</sub> (h<sup>-1</sup>)" : "D (h<sup>-1</sup>)";
   }
 
   document.querySelectorAll(".parameter-conditional").forEach((node) => {
@@ -285,7 +291,6 @@ function updateConditionalControls() {
     vCard.classList.toggle("parameter-hidden", cultureMode !== "fedbatch");
   }
 
-  const controlActive = controlAvailable && controlMode !== "off";
   const controlCard = document.getElementById("control-output-card");
   const controlPlotCard = document.getElementById("control-plot-card");
   if (controlCard) controlCard.classList.toggle("parameter-hidden", !controlActive);
@@ -301,7 +306,7 @@ function updateConditionalControls() {
   if (controlPlotDescription) {
     const controlMeta = controlModeMeta(controlMode);
     controlPlotDescription.textContent =
-      `Ley activa: ${controlMeta.label}. Se usa E(t)=S(t)-Sset y la dilucion se satura entre Dmin y Dmax.`;
+      `Ley activa: ${controlMeta.label}. La simulacion arranca en D0 y luego D(t) se calcula con E(t)=S(t)-Sset, saturada entre Dmin y Dmax.`;
   }
 
   updateControlText(model, cultureMode);
@@ -419,7 +424,7 @@ function updateInsight(summary, params) {
   if (controlIsActive(culture_mode)) {
     const actuator = actuatorMeta(culture_mode);
     const controlMeta = controlModeMeta(params.control_mode);
-    message = `El lazo cerrado usa ${controlMeta.label} sobre D(t), con error E(t)=S-Sset. La dilucion final fue ${fmt(summary.final_actuator, 3, actuator.unit)}.`;
+    message = `El lazo cerrado usa ${controlMeta.label} sobre D(t). La simulacion parte de D0=${fmt(params.D, 3, actuator.unit)} y termina en ${fmt(summary.final_actuator, 3, actuator.unit)}.`;
   } else if (culture_mode === "continuous") {
     if (params.D >= mu_max * 0.9) {
       message = `La tasa de dilución está cerca del lavado (D ≈ μmax). Si D supera μ, la biomasa tenderá a cero.`;
