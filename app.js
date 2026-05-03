@@ -252,7 +252,7 @@ function updateConditionalControls() {
   const controlActive = controlAvailable && controlMode !== "off";
 
   if (dilutionLabel) {
-    dilutionLabel.innerHTML = controlActive ? "D<sub>0</sub> (h<sup>-1</sup>)" : "D (h<sup>-1</sup>)";
+    dilutionLabel.innerHTML = controlActive ? "D&#770; (h<sup>-1</sup>)" : "D (h<sup>-1</sup>)";
   }
 
   document.querySelectorAll(".parameter-conditional").forEach((node) => {
@@ -306,7 +306,7 @@ function updateConditionalControls() {
   if (controlPlotDescription) {
     const controlMeta = controlModeMeta(controlMode);
     controlPlotDescription.textContent =
-      `Ley activa: ${controlMeta.label}. La simulacion arranca en D0 y luego D(t) se calcula con E(t)=S(t)-Sset, saturada entre Dmin y Dmax.`;
+      `Ley activa: ${controlMeta.label}. D(t) = D̂ + acción correctiva, con E(t)=S(t)−Ŝ, saturada entre Dₘᴵₙ y Dₘᵃˣ.`;
   }
 
   updateControlText(model, cultureMode);
@@ -424,7 +424,12 @@ function updateInsight(summary, params) {
   if (controlIsActive(culture_mode)) {
     const actuator = actuatorMeta(culture_mode);
     const controlMeta = controlModeMeta(params.control_mode);
-    message = `El lazo cerrado usa ${controlMeta.label} sobre D(t). La simulacion parte de D0=${fmt(params.D, 3, actuator.unit)} y termina en ${fmt(summary.final_actuator, 3, actuator.unit)}.`;
+    const isIntegralOnly = params.control_mode === "integral" && growth_model === "haldane";
+    if (isIntegralOnly) {
+      message = `Advertencia: el control integral aislado no puede estabilizar el estado estacionario inestable de Haldane. Se requiere al menos una acción proporcional (PI o PID).`;
+    } else {
+      message = `El lazo cerrado usa ${controlMeta.label} sobre D(t). D̂=${fmt(params.D, 3, actuator.unit)} es el punto nominal; el controlador actúa desde t=0 y D final=${fmt(summary.final_actuator, 3, actuator.unit)}.`;
+    }
   } else if (culture_mode === "continuous") {
     if (params.D >= mu_max * 0.9) {
       message = `La tasa de dilución está cerca del lavado (D ≈ μmax). Si D supera μ, la biomasa tenderá a cero.`;
@@ -757,6 +762,7 @@ async function runSimulation() {
   renderRatePlot(result.series);
   renderVolumePlot(result.series);
   renderControlPlot(result.series, params);
+  renderStabilityLive(params);
   setRuntimeStatus("Pyodide listo", true);
 }
 
@@ -895,6 +901,315 @@ document.getElementById("control_mode").addEventListener("input", handleControlC
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
   });
 })();
+
+// ── Stability analysis section toggle ────────────────────────────────────────
+(function () {
+  const banner = document.getElementById("stability-banner");
+  const panel  = document.getElementById("stability-panel");
+  const label  = banner.querySelector(".stability-banner-action span");
+
+  function toggle() {
+    const open = banner.getAttribute("aria-expanded") !== "true";
+    banner.setAttribute("aria-expanded", open);
+    panel.setAttribute("aria-hidden", !open);
+    label.textContent = open ? "Cerrar análisis" : "Abrir análisis";
+  }
+
+  banner.addEventListener("click", toggle);
+  banner.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+  });
+})();
+
+// ── Stability analysis computations ──────────────────────────────────────────
+
+function muMonodPrime(s, muMax, ks) {
+  const d = ks + s;
+  return muMax * ks / (d * d);
+}
+
+function muHaldanePrime(s, muMax, ks, ki) {
+  const denom = ks + s + s * s / ki;
+  return muMax * (ks - s * s / ki) / (denom * denom);
+}
+
+function computeStabilityAnalysis(params) {
+  const mode  = params.culture_mode;
+  const model = params.growth_model;
+
+  if (mode !== "continuous" || !["monod", "haldane"].includes(model)) {
+    return null;
+  }
+
+  const { mu_max, Ks, Ki, Yxs, D, S_r } = params;
+  const dHat = D;
+
+  // Steady-state substrate from μ(Ŝ) = D̂
+  // For Monod: Ŝ = Ks * D / (mu_max - D)
+  // For Haldane: solve numerically (two roots possible)
+  let ssSolutions = [];
+
+  if (model === "monod") {
+    if (mu_max <= dHat) return null;
+    const sHat = Ks * dHat / (mu_max - dHat);
+    if (sHat > 0 && sHat < S_r) {
+      ssSolutions = [{ s: sHat, branch: "única" }];
+    }
+  } else {
+    // Haldane: μmax*S / (Ks + S + S²/Ki) = D → quadratic in S
+    // D*S²/Ki + D*Ks + D*S - μmax*S = 0
+    // D/Ki * S² + (D - μmax)*S + D*Ks = 0
+    const a = dHat / Ki;
+    const b = dHat - mu_max;
+    const c = dHat * Ks;
+    const disc = b * b - 4 * a * c;
+    if (disc < 0) return null;
+    const sqrtDisc = Math.sqrt(disc);
+    const s1 = (-b - sqrtDisc) / (2 * a);
+    const s2 = (-b + sqrtDisc) / (2 * a);
+    if (s1 > 0 && s1 < S_r) ssSolutions.push({ s: s1, branch: "SS₁ (bajo S)" });
+    if (s2 > 0 && s2 < S_r && Math.abs(s2 - s1) > 0.001) {
+      ssSolutions.push({ s: s2, branch: "SS₂ (alto S)" });
+    }
+  }
+
+  if (ssSolutions.length === 0) return null;
+
+  return ssSolutions.map(({ s: sHat, branch }) => {
+    const xHat = (S_r - sHat) * Yxs;
+    if (xHat <= 0) return null;
+
+    const muPrime = model === "monod"
+      ? muMonodPrime(sHat, mu_max, Ks)
+      : muHaldanePrime(sHat, mu_max, Ks, Ki);
+
+    // Open-loop A matrix
+    const a11 = 0;
+    const a12 = xHat * muPrime;
+    const a21 = -dHat / Yxs;
+    const a22 = -dHat - (xHat / Yxs) * muPrime;
+
+    // B vector
+    const b1 = -xHat;
+    const b2 = S_r - sHat;
+
+    // Open-loop eigenvalues
+    const trA  = a11 + a22;
+    const detA = a11 * a22 - a12 * a21;
+    const discA = trA * trA - 4 * detA;
+    let eigA;
+    if (discA >= 0) {
+      eigA = [(trA - Math.sqrt(discA)) / 2, (trA + Math.sqrt(discA)) / 2].sort((a, b) => a - b);
+    } else {
+      const re = trA / 2;
+      const im = Math.sqrt(-discA) / 2;
+      eigA = [{ re, im: -im }, { re, im }];
+    }
+    const olStable = trA < 0 && detA > 0;
+
+    // Control active?
+    const controlActive = controlIsActive();
+    const kc = params.control_kc;
+
+    // Closed-loop A_cl = A + B*K, K = [0, Kc]
+    const acl11 = a11;
+    const acl12 = a12 + b1 * kc;
+    const acl21 = a21;
+    const acl22 = a22 + b2 * kc;
+
+    const trAcl  = acl11 + acl22;
+    const detAcl = acl11 * acl22 - acl12 * acl21;
+    const discAcl = trAcl * trAcl - 4 * detAcl;
+    let eigAcl;
+    if (discAcl >= 0) {
+      eigAcl = [(trAcl - Math.sqrt(discAcl)) / 2, (trAcl + Math.sqrt(discAcl)) / 2].sort((a, b) => a - b);
+    } else {
+      const re = trAcl / 2;
+      const im = Math.sqrt(-discAcl) / 2;
+      eigAcl = [{ re, im: -im }, { re, im }];
+    }
+    const clStable = trAcl < 0 && detAcl > 0;
+
+    // Stability threshold: Kc must satisfy tr(Acl)<0 AND det(Acl)>0
+    // tr: a22 + b2*Kc < 0  →  Kc < -a22/b2
+    // det: -(a12 + b1*Kc) > 0  →  Kc < -a12/b1 = mu'(Shat)
+    const kcCritTr  = (b2 !== 0) ? (-a22 / b2) : null;
+    const kcCritDet = (b1 !== 0) ? (-a12 / b1) : null;
+    const kcCrit = (kcCritTr !== null && kcCritDet !== null)
+      ? Math.min(kcCritTr, kcCritDet)
+      : (kcCritDet ?? kcCritTr);
+
+    // Eigenvectors for closed-loop (if real eigenvalues)
+    let ev1 = null, ev2 = null;
+    if (controlActive && discAcl >= 0) {
+      const lambda1 = eigAcl[0];
+      const lambda2 = eigAcl[1];
+      // (Acl - λI)v = 0 → from row 1: acl11*v1 + acl12*v2 = λ*v1
+      // → (acl11 - λ)*v1 + acl12*v2 = 0 → v2/v1 = -(acl11-λ)/acl12
+      if (Math.abs(acl12) > 1e-12) {
+        const r1 = -(acl11 - lambda1) / acl12;
+        const r2 = -(acl11 - lambda2) / acl12;
+        ev1 = { x: 1, s: r1 };
+        ev2 = { x: 1, s: r2 };
+      }
+    }
+
+    return {
+      branch, sHat, xHat, muPrime,
+      a11, a12, a21, a22, b1, b2,
+      trA, detA, eigA, olStable,
+      acl11, acl12, acl21, acl22,
+      trAcl, detAcl, eigAcl, clStable,
+      kcCrit, kcCritTr, kcCritDet,
+      ev1, ev2,
+      controlActive, kc,
+    };
+  }).filter(Boolean);
+}
+
+function fmtEig(eig) {
+  if (typeof eig === "object" && "re" in eig) {
+    const sign = eig.im >= 0 ? "+" : "−";
+    return `${eig.re.toFixed(4)} ${sign} ${Math.abs(eig.im).toFixed(4)}i h⁻¹`;
+  }
+  return `${eig.toFixed(4)} h⁻¹`;
+}
+
+function fmtEigTau(eig) {
+  if (typeof eig === "object" && "re" in eig) {
+    if (eig.re === 0) return "∞";
+    return `τ = ${(1 / Math.abs(eig.re)).toFixed(2)} h`;
+  }
+  if (eig >= 0) return "inestable";
+  return `τ = ${(1 / Math.abs(eig)).toFixed(2)} h`;
+}
+
+function renderStabilityLive(params) {
+  const container = document.getElementById("stability-live-content");
+  if (!container) return;
+
+  const results = computeStabilityAnalysis(params);
+
+  if (!results || results.length === 0) {
+    container.innerHTML = `<p class="stability-no-control">
+      Activa el modo continuo con cinética de Monod o Haldane para ver los cálculos en tiempo real.
+    </p>`;
+    return;
+  }
+
+  container.innerHTML = results.map((r) => {
+    const olStatus = r.olStable
+      ? `<div class="stability-verdict stable">&#10003; Lazo abierto: estable — tr(A) = ${r.trA.toFixed(4)}, det(A) = ${r.detA.toFixed(4)}</div>`
+      : `<div class="stability-verdict unstable">&#9888; Lazo abierto: inestable — tr(A) = ${r.trA.toFixed(4)} &gt; 0 o det(A) = ${r.detA.toFixed(4)} ≤ 0</div>`;
+
+    let clSection = "";
+    if (r.controlActive) {
+      const clStatus = r.clStable
+        ? `<div class="stability-verdict stable">&#10003; Lazo cerrado: estable con K<sub>c</sub> = ${r.kc.toFixed(4)}</div>`
+        : `<div class="stability-verdict unstable">&#9888; Lazo cerrado: inestable con K<sub>c</sub> = ${r.kc.toFixed(4)} — se requiere K<sub>c</sub> &lt; ${r.kcCrit !== null ? r.kcCrit.toFixed(5) : "?"}</div>`;
+
+      const eigAclStrs = r.eigAcl.map((e, i) => {
+        const tau = fmtEigTau(e);
+        return `λ${i + 1} = ${fmtEig(e)}&nbsp;&nbsp;(${tau})`;
+      });
+
+      let evSection = "";
+      if (r.ev1 && r.ev2) {
+        evSection = `
+          <div class="stability-item" style="grid-column:1/-1">
+            <span class="stability-item-label">Eigenvectores (lazo cerrado)</span>
+            <span class="stability-item-value" style="font-size:0.88rem">
+              v&#x2081; = [1, ${r.ev1.s.toFixed(3)}]&#x1D40; (modo λ&#x2081;)&nbsp;&nbsp;
+              v&#x2082; = [1, ${r.ev2.s.toFixed(3)}]&#x1D40; (modo λ&#x2082;)
+            </span>
+          </div>`;
+      }
+
+      clSection = `
+        <div style="margin-top:1rem;padding-top:0.8rem;border-top:1px solid var(--md-outline-variant)">
+          <div class="stability-item-label" style="margin-bottom:0.6rem">LAZO CERRADO — A<sub>cl</sub> = A + B·K con K<sub>c</sub> = ${r.kc.toFixed(4)}</div>
+          <div class="rk-block" style="margin:0.4rem 0 0.6rem;font-size:0.82rem">
+            A<sub>cl</sub> =
+            [${r.acl11.toFixed(4)}, ${r.acl12.toFixed(4)}; ${r.acl21.toFixed(4)}, ${r.acl22.toFixed(4)}]
+          </div>
+          <div class="stability-grid">
+            <div class="stability-item">
+              <span class="stability-item-label">tr(A<sub>cl</sub>)</span>
+              <span class="stability-item-value">${r.trAcl.toFixed(5)}</span>
+            </div>
+            <div class="stability-item">
+              <span class="stability-item-label">det(A<sub>cl</sub>)</span>
+              <span class="stability-item-value">${r.detAcl.toFixed(5)}</span>
+            </div>
+            <div class="stability-item">
+              <span class="stability-item-label">λ₁ (lazo cerrado)</span>
+              <span class="stability-item-value">${fmtEig(r.eigAcl[0])}</span>
+            </div>
+            <div class="stability-item">
+              <span class="stability-item-label">λ₂ (lazo cerrado)</span>
+              <span class="stability-item-value">${fmtEig(r.eigAcl[1])}</span>
+            </div>
+            ${r.kcCrit !== null ? `
+            <div class="stability-item" style="grid-column:1/-1">
+              <span class="stability-item-label">K<sub>c</sub> crítico (condición más restrictiva)</span>
+              <span class="stability-item-value">${r.kcCrit.toFixed(5)} h⁻¹·(g/L)⁻¹</span>
+            </div>` : ""}
+            ${evSection}
+          </div>
+          ${clStatus}
+        </div>`;
+    } else {
+      clSection = `<p class="stability-no-control" style="margin-top:0.8rem">
+        Activa el control proporcional para ver el análisis de lazo cerrado y el valor crítico de K<sub>c</sub>.
+      </p>`;
+    }
+
+    return `
+      <div style="margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--md-outline-variant)">
+        <div class="stability-item-label" style="margin-bottom:0.6rem">ESTADO ESTACIONARIO: ${r.branch}</div>
+        <div class="stability-grid">
+          <div class="stability-item">
+            <span class="stability-item-label">X̂ (g/L)</span>
+            <span class="stability-item-value">${r.xHat.toFixed(4)}</span>
+          </div>
+          <div class="stability-item">
+            <span class="stability-item-label">Ŝ (g/L)</span>
+            <span class="stability-item-value">${r.sHat.toFixed(4)}</span>
+          </div>
+          <div class="stability-item">
+            <span class="stability-item-label">μ'(Ŝ) (h⁻¹·L/g)</span>
+            <span class="stability-item-value">${r.muPrime.toFixed(6)}</span>
+          </div>
+          <div class="stability-item">
+            <span class="stability-item-label">a₁₂ = X̂·μ'(Ŝ)</span>
+            <span class="stability-item-value">${r.a12.toFixed(5)}</span>
+          </div>
+          <div class="stability-item">
+            <span class="stability-item-label">a₂₂</span>
+            <span class="stability-item-value">${r.a22.toFixed(5)}</span>
+          </div>
+          <div class="stability-item">
+            <span class="stability-item-label">tr(A)</span>
+            <span class="stability-item-value">${r.trA.toFixed(5)}</span>
+          </div>
+          <div class="stability-item">
+            <span class="stability-item-label">det(A)</span>
+            <span class="stability-item-value">${r.detA.toFixed(5)}</span>
+          </div>
+          <div class="stability-item">
+            <span class="stability-item-label">λ₁ (lazo abierto)</span>
+            <span class="stability-item-value">${fmtEig(r.eigA[0])}</span>
+          </div>
+          <div class="stability-item">
+            <span class="stability-item-label">λ₂ (lazo abierto)</span>
+            <span class="stability-item-value">${fmtEig(r.eigA[1])}</span>
+          </div>
+        </div>
+        ${olStatus}
+        ${clSection}
+      </div>`;
+  }).join("");
+}
 
 initPyodideApp().catch((error) => {
   console.error(error);

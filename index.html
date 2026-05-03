@@ -812,6 +812,238 @@
           </div><!-- /guide-panel -->
 
         </section><!-- /guide-section -->
+
+        <!-- ══════════════════════════════════════════════════════
+             STABILITY ANALYSIS SECTION
+             ════════════════════════════════════════════════════ -->
+        <section class="stability-section" id="stability-section">
+
+          <div class="stability-banner" id="stability-banner" role="button" tabindex="0"
+               aria-expanded="false" aria-controls="stability-panel">
+            <div class="stability-banner-main">
+              <span class="stability-kicker">Análisis de estabilidad</span>
+              <h2 class="stability-title">Linealización, eigenvalores y control en lazo cerrado</h2>
+              <p class="stability-copy">
+                Desarrolla paso a paso los cálculos del libro: linealización del quimiostato alrededor del estado estacionario,
+                matriz jacobiana A y vector de entrada B, eigenvalores de lazo abierto y de lazo cerrado A<sub>cl</sub> = A + BK,
+                y la condición explícita sobre K<sub>c</sub> que garantiza la estabilidad.
+              </p>
+              <div class="stability-topics">
+                <span class="stability-topic">Variables de desviación</span>
+                <span class="stability-topic">Jacobiano A, vector B</span>
+                <span class="stability-topic">Eigenvalores λ₁, λ₂</span>
+                <span class="stability-topic">Lazo cerrado A<sub>cl</sub></span>
+                <span class="stability-topic">Condición de estabilidad K<sub>c</sub></span>
+                <span class="stability-topic">Eigenvectores</span>
+              </div>
+            </div>
+            <div class="stability-banner-action">
+              <span>Abrir análisis</span>
+              <svg class="stability-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stability-panel" id="stability-panel" aria-hidden="true">
+            <div class="stability-panel-inner">
+
+              <!-- ─── Live results card (updated with every simulation run) ─── -->
+              <div class="stability-live-card" id="stability-live-card">
+                <h3>Resultados para los parámetros actuales</h3>
+                <div id="stability-live-content">
+                  <p class="stability-no-control">
+                    Activa el modo continuo con cinética de Monod o Haldane para ver los cálculos en tiempo real.
+                  </p>
+                </div>
+              </div>
+
+              <!-- ─── Teaching cards ─── -->
+              <section class="teaching-panel">
+
+                <article class="teaching-card">
+                  <h3>¿Por qué linearizar el quimiostato?</h3>
+                  <p>
+                    El sistema de balances del quimiostato es <em>no lineal</em>: la cinética μ(S) aparece multiplicada por X y dividida dentro de la tasa de consumo de sustrato. Eso impide obtener una solución analítica cerrada para trayectorias arbitrarias. Sin embargo, cerca de un estado estacionario (X̂, Ŝ) el comportamiento del sistema puede aproximarse muy bien por un sistema <em>lineal</em>, usando la expansión de Taylor de primer orden.
+                  </p>
+                  <p>
+                    Esta aproximación es útil por dos razones. Primero, los sistemas lineales tienen soluciones exactas en términos de eigenvalores, lo que permite predecir si las perturbaciones crecerán o decaerán. Segundo, al incluir la dilución D como entrada manipulable, la misma linealización permite calcular qué ganancia de control K<sub>c</sub> garantiza la estabilidad, antes de hacer una sola simulación.
+                  </p>
+                </article>
+
+                <article class="teaching-card">
+                  <h3>Variables de desviación: trabajar alrededor del punto de operación</h3>
+                  <p>
+                    Sean (X̂, Ŝ, D̂) los valores en el estado estacionario de interés. Se definen las variables de desviación:
+                  </p>
+                  <div class="textbook-equation textbook-equation-compact">
+                    X' = X &minus; X&#770;&nbsp;&nbsp;
+                    S' = S &minus; S&#770;&nbsp;&nbsp;
+                    D' = D &minus; D&#770;
+                  </div>
+                  <p>
+                    Miden cuánto se aparta el sistema de su punto nominal. La ley de control proporcional toma la forma compacta:
+                  </p>
+                  <div class="textbook-equation textbook-equation-compact">
+                    D'(t) = K<sub>c</sub> · S'(t) = K<sub>c</sub>(S &minus; S&#770;)
+                  </div>
+                  <p>
+                    Esto equivale exactamente a la forma implementada en la app: D(t) = D̂ + K<sub>c</sub>·E(t) con E(t) = S(t) &minus; Ŝ. La ventaja de la notación de desviaciones es que el término constante D̂ desaparece de las ecuaciones y el análisis matricial queda más limpio.
+                  </p>
+                </article>
+
+                <article class="teaching-card">
+                  <h3>Linealización: la matriz A y el vector B</h3>
+                  <p>
+                    Expandiendo los balances de biomasa y sustrato en serie de Taylor de primer orden alrededor de (X̂, Ŝ, D̂) y usando que f₁(X̂, Ŝ, D̂) = f₂(X̂, Ŝ, D̂) = 0 (el punto es estacionario), el sistema queda:
+                  </p>
+                  <div class="textbook-equation">
+                    <span class="frac"><span class="top">d</span><span class="bottom">dt</span></span>
+                    <span style="font-size:1.1em">[X', S']</span><sup>T</sup>
+                    = <strong>A</strong>[X', S']<sup>T</sup> + <strong>B</strong>·D'
+                  </div>
+                  <p>
+                    Las entradas de la matriz <strong>A</strong> son las derivadas parciales de los balances evaluadas en el estado estacionario. Con μ(Ŝ) = D̂ (condición de estacionario):
+                  </p>
+                  <div class="rk-block">
+                    <div>a₁₁ = ∂f₁/∂X|ₛₛ = μ(Ŝ) − D̂ = 0</div>
+                    <div>a₁₂ = ∂f₁/∂S|ₛₛ = X̂ · μ'(Ŝ)</div>
+                    <div>a₂₁ = ∂f₂/∂X|ₛₛ = −D̂ / Yₓ/ₛ</div>
+                    <div>a₂₂ = ∂f₂/∂S|ₛₛ = −D̂ − (X̂/Yₓ/ₛ)·μ'(Ŝ)</div>
+                  </div>
+                  <p>
+                    El vector <strong>B</strong> recoge cómo entra la dilución en cada balance:
+                  </p>
+                  <div class="textbook-equation textbook-equation-compact">
+                    B = [−X̂, &nbsp; S<sub>r</sub> − Ŝ]<sup>T</sup>
+                  </div>
+                  <div class="concept-box">
+                    <strong>Interpretación física:</strong> un aumento de D arrastra biomasa hacia el efluente (signo − en B₁) y aporta sustrato fresco cuando S<sub>r</sub> > Ŝ (signo + en B₂). La magnitud de cada componente de B determina qué tan efectivamente la dilución actúa sobre cada variable de estado.
+                  </div>
+                </article>
+
+                <article class="teaching-card">
+                  <h3>La derivada μ'(Ŝ): el signo que define si el punto es estable</h3>
+                  <p>
+                    La derivada μ'(Ŝ) aparece en a₁₂ y a₂₂ y es la clave de la estabilidad en lazo abierto.
+                  </p>
+                  <div class="balance-table">
+                    <div class="balance-row">
+                      <span class="balance-mode">Monod</span>
+                      <span class="balance-eq">
+                        &mu;'(S) = <span class="frac frac-inline"><span class="top">&mu;<sub>max</sub>K<sub>s</sub></span><span class="bottom">(K<sub>s</sub>+S)²</span></span>
+                      </span>
+                      <span class="balance-note">Siempre positiva. El único estado estacionario no trivial es siempre estable en lazo abierto.</span>
+                    </div>
+                    <div class="balance-row">
+                      <span class="balance-mode">Haldane</span>
+                      <span class="balance-eq">
+                        &mu;'(S) = &mu;<sub>max</sub><span class="frac frac-inline"><span class="top">K<sub>s</sub> − S²/K<sub>i</sub></span><span class="bottom">(K<sub>s</sub> + S + S²/K<sub>i</sub>)²</span></span>
+                      </span>
+                      <span class="balance-note">
+                        Positiva si S &lt; √(K<sub>s</sub>·K<sub>i</sub>) (rama ascendente → estable),
+                        negativa si S &gt; √(K<sub>s</sub>·K<sub>i</sub>) (rama descendente → <strong>inestable</strong>).
+                      </span>
+                    </div>
+                  </div>
+                  <p>
+                    Cuando μ'(Ŝ) &lt; 0, el coeficiente a₂₂ = −D̂ − (X̂/Yₓ/ₛ)·μ'(Ŝ) puede volverse positivo, haciendo que el eigenvalor correspondiente sea positivo y el punto sea inestable. Es exactamente lo que ocurre con el estado SS₂ de la cinética de Haldane.
+                  </p>
+                </article>
+
+                <article class="teaching-card">
+                  <h3>Eigenvalores en lazo abierto: ¿el sistema cae o se recupera solo?</h3>
+                  <p>
+                    Para el sistema sin control (D' = 0), los eigenvalores de <strong>A</strong> determinan el comportamiento local:
+                  </p>
+                  <div class="textbook-equation textbook-equation-compact">
+                    &lambda;<sup>2</sup> &minus; tr(<strong>A</strong>)&lambda; + det(<strong>A</strong>) = 0
+                  </div>
+                  <div class="concept-box">
+                    <strong>Condición de estabilidad en lazo abierto:</strong><br>
+                    tr(<strong>A</strong>) = a₁₁ + a₂₂ &lt; 0 <em>y</em> det(<strong>A</strong>) = a₁₁a₂₂ − a₁₂a₂₁ &gt; 0<br><br>
+                    Si <em>alguna</em> de estas condiciones falla, al menos un eigenvalor tiene parte real positiva y el punto es inestable: cualquier perturbación pequeña se amplifica y el sistema se aleja del estado estacionario.
+                  </div>
+                  <p>
+                    Para el quimiostato con Monod, tr(A) &lt; 0 y det(A) &gt; 0 siempre, por lo que el estado estacionario no trivial es siempre un nodo estable. Para el estado SS₂ de Haldane, a₂₂ &gt; 0 y domina, haciendo tr(A) &gt; 0 y generando un eigenvalor positivo: el sistema es un punto de silla inestable.
+                  </p>
+                </article>
+
+                <article class="teaching-card">
+                  <h3>Lazo cerrado: A<sub>cl</sub> = A + B·K</h3>
+                  <p>
+                    Al conectar el controlador proporcional D'(t) = K<sub>c</sub>·S'(t), se puede escribir D' = K·[X', S']ᵀ con K = [0, K<sub>c</sub>]. Sustituyendo en el sistema linealizado:
+                  </p>
+                  <div class="textbook-equation">
+                    <span class="frac"><span class="top">d</span><span class="bottom">dt</span></span>[X', S']<sup>T</sup>
+                    = (A + B·K)[X', S']<sup>T</sup>
+                    = <strong>A</strong><sub>cl</sub>[X', S']<sup>T</sup>
+                  </div>
+                  <p>
+                    La multiplicación B·K modifica las columnas de A según:
+                  </p>
+                  <div class="rk-block">
+                    <div>A<sub>cl,12</sub> = a₁₂ + b₁·K<sub>c</sub> = X̂·μ'(Ŝ) + (−X̂)·K<sub>c</sub> = X̂(μ'(Ŝ) − K<sub>c</sub>)</div>
+                    <div>A<sub>cl,22</sub> = a₂₂ + b₂·K<sub>c</sub> = a₂₂ + (S<sub>r</sub>−Ŝ)·K<sub>c</sub></div>
+                    <div>A<sub>cl,11</sub> = a₁₁ = 0&nbsp;&nbsp;(sin cambio)</div>
+                    <div>A<sub>cl,21</sub> = a₂₁ = −D̂/Yₓ/ₛ&nbsp;&nbsp;(sin cambio)</div>
+                  </div>
+                  <div class="concept-box">
+                    <strong>Intuición:</strong> el controlador no cambia cómo la biomasa reacciona a sí misma (a₁₁ = 0 siempre), ni cómo el sustrato responde a cambios de biomasa (a₂₁). Solo modifica cómo la biomasa responde a desviaciones de sustrato (a₁₂) y cómo el sustrato se autocorrige (a₂₂). Esas son exactamente las dos entradas donde actúa D.
+                  </div>
+                </article>
+
+                <article class="teaching-card">
+                  <h3>Condición de estabilidad en lazo cerrado: el valor crítico de K<sub>c</sub></h3>
+                  <p>
+                    Para que A<sub>cl</sub> sea estable se necesitan las mismas condiciones que en lazo abierto, pero ahora aplicadas a la matriz de lazo cerrado:
+                  </p>
+                  <div class="balance-table">
+                    <div class="balance-row">
+                      <span class="balance-mode">Traza</span>
+                      <span class="balance-eq">tr(A<sub>cl</sub>) = a₂₂ + (S<sub>r</sub>−Ŝ)K<sub>c</sub> &lt; 0</span>
+                      <span class="balance-note">
+                        Despejando: K<sub>c</sub> &lt; −a₂₂ / (S<sub>r</sub>−Ŝ).
+                        Si a₂₂ &gt; 0 (estado inestable), el lado derecho es negativo, confirmando que K<sub>c</sub> debe ser negativo.
+                      </span>
+                    </div>
+                    <div class="balance-row">
+                      <span class="balance-mode">Determinante</span>
+                      <span class="balance-eq">det(A<sub>cl</sub>) = −a₁₂ − b₁K<sub>c</sub> &gt; 0</span>
+                      <span class="balance-note">
+                        Despejando: K<sub>c</sub> &lt; −a₁₂ / b₁ = μ'(Ŝ).
+                        Como b₁ = −X̂ &lt; 0, la desigualdad se invierte: det &gt; 0 ⟺ K<sub>c</sub> &lt; μ'(Ŝ) (que es negativo en SS₂).
+                      </span>
+                    </div>
+                  </div>
+                  <p>
+                    La condición más restrictiva es la que resulta del determinante. El valor crítico K<sub>c,crítico</sub> = μ'(Ŝ) es un umbral que depende solo de la cinética y el punto de operación, no de K<sub>c</sub> mismo ni del rendimiento. Para el ejemplo del libro con cinética de Haldane en SS₂, μ'(Ŝ₂) ≈ −0.00883, y la condición es K<sub>c</sub> &lt; −0.00884.
+                  </p>
+                </article>
+
+                <article class="teaching-card">
+                  <h3>Eigenvectores: los modos dinámicos del sistema</h3>
+                  <p>
+                    Cada eigenvalor λᵢ tiene asociado un eigenvector vᵢ que describe la <em>dirección modal</em> en el plano (X', S'): si el sistema parte exactamente sobre vᵢ, evolucionará a lo largo de esa dirección, acercándose (λᵢ &lt; 0) o alejándose (λᵢ &gt; 0) del estado estacionario con constante de tiempo τᵢ = 1/|λᵢ|.
+                  </p>
+                  <p>
+                    En la práctica, las condiciones iniciales no coinciden exactamente con ningún eigenvector; el sistema evoluciona como combinación lineal de ambos modos. El modo con |λ| más pequeño domina a tiempos largos (modo lento) y determina cuánto tiempo tarda en alcanzarse el estado estacionario.
+                  </p>
+                  <div class="concept-box">
+                    <strong>Para el ejemplo canónico del libro (Haldane, SS₂, K<sub>c</sub> = −0.02):</strong><br>
+                    λ₁ ≈ −0.50 h⁻¹ (modo lento, τ = 2.0 h) → v₁ = [1, −1.17]ᵀ: exceso de biomasa acompañado de caída de sustrato.<br>
+                    λ₂ ≈ −0.85 h⁻¹ (modo rápido, τ = 1.2 h) → v₂ = [1, −2]ᵀ: el sustrato varía el doble que la biomasa (modo activado por el control).<br><br>
+                    El modo rápido no existía en lazo abierto: es introducido por la acción del controlador, que reequilibra S con una escala de tiempo de ~1.2 h.
+                  </div>
+                </article>
+
+              </section><!-- /teaching-panel -->
+            </div><!-- /stability-panel-inner -->
+          </div><!-- /stability-panel -->
+
+        </section><!-- /stability-section -->
+
       </section>
     </main>
   </div>
