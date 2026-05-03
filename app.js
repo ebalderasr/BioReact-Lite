@@ -120,6 +120,29 @@ function syncOutputs() {
   }
 }
 
+function clampNumericInput(id) {
+  const input = document.getElementById(id);
+  if (!input || input.tagName !== "INPUT" || input.type !== "number") {
+    return;
+  }
+
+  const value = Number(input.value);
+  if (!Number.isFinite(value)) {
+    return;
+  }
+
+  const minAttr = input.getAttribute("min");
+  const maxAttr = input.getAttribute("max");
+  let next = value;
+
+  if (minAttr !== null) next = Math.max(next, Number(minAttr));
+  if (maxAttr !== null) next = Math.min(next, Number(maxAttr));
+
+  if (next !== value) {
+    input.value = String(next);
+  }
+}
+
 function actuatorMeta(cultureMode) {
   return {
     variable: "D",
@@ -200,10 +223,6 @@ function syncControlBounds() {
 
   if (minLabel) minLabel.textContent = `${meta.label} minima`;
   if (maxLabel) maxLabel.textContent = `${meta.label} maxima`;
-  const minOutput = document.getElementById("control_min_value");
-  const maxOutput = document.getElementById("control_max_value");
-  if (minOutput) minOutput.textContent = fmt(minInput.value);
-  if (maxOutput) maxOutput.textContent = fmt(maxInput.value);
 }
 
 function updateConditionalControls() {
@@ -786,8 +805,6 @@ function enforceVolumeConstraint() {
   vmInput.min = vw;
   if (Number(vmInput.value) < vw) {
     vmInput.value = vw;
-    const out = document.getElementById("V_max_value");
-    if (out) out.textContent = fmt(vw);
   }
 }
 
@@ -801,6 +818,14 @@ function handleControlChange() {
 for (const id of controls) {
   const input = document.getElementById(id);
   input.addEventListener("input", () => {
+    clampNumericInput(id);
+    if (id === "V_working" || id === "V_max") enforceVolumeConstraint();
+    if (id === "control_min" || id === "control_max") syncControlBounds();
+    syncOutputs();
+    debouncedRun();
+  });
+  input.addEventListener("blur", () => {
+    clampNumericInput(id);
     if (id === "V_working" || id === "V_max") enforceVolumeConstraint();
     if (id === "control_min" || id === "control_max") syncControlBounds();
     syncOutputs();
