@@ -286,8 +286,8 @@
               <input id="V_max" class="number-control" type="number" min="0.5" max="40" step="0.1" value="10">
             </label>
             <label class="control parameter-conditional" data-culture="fedbatch,continuous">
-              <span>S<sub>r</sub> (sustrato en la alimentación, g/L)</span>
-              <input id="S_r" class="number-control" type="number" min="0" max="200" step="1" value="100">
+              <span id="sr-parameter-label">S<sub>r</sub> (sustrato en la alimentación, g/L)</span>
+              <input id="S_r" class="number-control" type="number" min="0" max="450" step="1" value="100">
             </label>
             <label class="control parameter-conditional" data-culture="continuous">
               <span id="d-parameter-label">D (h<sup>-1</sup>)</span>
@@ -328,7 +328,7 @@
         <section class="panel-section">
           <div class="section-title">
             <h2>Control</h2>
-            <p>Lazo cerrado en quimiostato con error E(t)=S(t)-S&#770; y D(t) como variable manipulada.</p>
+            <p id="control-section-description">Lazo cerrado en quimiostato con error E(t)=S(t)-S&#770; y D(t) como variable manipulada.</p>
           </div>
           <div class="control-list">
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane">
@@ -344,11 +344,26 @@
               </select>
             </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
-              <span>S<sub>set</sub> (g/L)</span>
+              <span>Variable controlada</span>
+              <select id="control_variable" class="select-control">
+                <option value="S" selected>Sustrato S</option>
+                <option value="X">Biomasa X</option>
+                <option value="P">Producto P</option>
+              </select>
+            </label>
+            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+              <span>Actuador</span>
+              <select id="control_target" class="select-control">
+                <option value="D" selected>Dilución D</option>
+                <option value="S_r">Sustrato de alimentación S<sub>r</sub></option>
+              </select>
+            </label>
+            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+              <span id="control-setpoint-label">S<sub>set</sub> (g/L)</span>
               <input id="control_setpoint" class="number-control" type="number" min="0" max="100" step="0.1" value="5">
             </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
-              <span>K<sub>c</sub> (h<sup>-1</sup> / (g/L))</span>
+              <span id="control-kc-label">K<sub>c</sub> (h<sup>-1</sup> / (g/L))</span>
               <input id="control_kc" class="number-control" type="number" step="any" value="-0.02">
             </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active" data-control-modes="integral,pi,pid">

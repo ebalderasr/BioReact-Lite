@@ -106,7 +106,8 @@ function collectParams() {
   params.culture_mode  = document.getElementById("culture_mode").value;
   params.vmax_mode = document.getElementById("vmax_mode").value;
   params.control_mode = document.getElementById("control_mode").value;
-  params.control_variable = "S";
+  params.control_variable = document.getElementById("control_variable").value;
+  params.control_target = document.getElementById("control_target").value;
   params.control_action = "book";
   return params;
 }
@@ -143,55 +144,75 @@ function clampNumericInput(id) {
   }
 }
 
-function actuatorMeta(cultureMode) {
+function actuatorMeta(cultureMode, target = document.getElementById("control_target")?.value ?? "D") {
+  if (cultureMode === "continuous" && target === "S_r") {
+    return {
+      variable: "S_r",
+      label: "Sustrato de alimentacion S_r",
+      unit: " g/L",
+      min: 0,
+      max: 450,
+      step: 1,
+      baseLabel: "S<sub>r,0</sub> (g/L)",
+    };
+  }
   return {
     variable: "D",
     label: "Dilucion D",
     unit: " h⁻¹",
-    min: 0.01,
+    min: 0,
     max: 1.5,
     step: 0.01,
+    baseLabel: "D<sub>0</sub> (h<sup>-1</sup>)",
   };
 }
 
 function controlledVariableMeta(variable) {
-  return { label: "Sustrato S", unit: "g/L" };
+  if (variable === "X") {
+    return { key: "X", label: "Biomasa X", unit: "g/L", setpoint: "Xset", equation: "X(t) - X&#770;" };
+  }
+  if (variable === "P") {
+    return { key: "P", label: "Producto P", unit: "g/L", setpoint: "Pset", equation: "P(t) - P&#770;" };
+  }
+  return { key: "S", label: "Sustrato S", unit: "g/L", setpoint: "Sset", equation: "S(t) - S&#770;" };
 }
 
-function controlModeMeta(controlMode) {
+function controlModeMeta(controlMode, actuator = actuatorMeta(document.getElementById("culture_mode")?.value ?? "continuous")) {
+  const m = actuator.variable;
+  const bhat = m === "S_r" ? "S<sub>r</sub>&#770;" : "D&#770;";
   if (controlMode === "integral") {
     return {
       label: "Integral (I)",
-      equation: "D(t) = D&#770; + <span class=\"frac\"><span class=\"top\">K<sub>c</sub></span><span class=\"bottom\">&tau;<sub>I</sub></span></span>&int;<sub>0</sub><sup>t</sup>E(&xi;) d&xi;",
+      equation: `${m}(t) = ${bhat} + <span class="frac"><span class="top">K<sub>c</sub></span><span class="bottom">&tau;<sub>I</sub></span></span>&int;<sub>0</sub><sup>t</sup>E(&xi;) d&xi;`,
     };
   }
   if (controlMode === "derivative") {
     return {
       label: "Derivativo (D)",
-      equation: "D(t) = D&#770; + K<sub>c</sub>&tau;<sub>D</sub><span class=\"frac\"><span class=\"top\">dE</span><span class=\"bottom\">dt</span></span>",
+      equation: `${m}(t) = ${bhat} + K<sub>c</sub>&tau;<sub>D</sub><span class="frac"><span class="top">dE</span><span class="bottom">dt</span></span>`,
     };
   }
   if (controlMode === "pi") {
     return {
       label: "PI",
-      equation: "D(t) = D&#770; + K<sub>c</sub>E(t) + <span class=\"frac\"><span class=\"top\">K<sub>c</sub></span><span class=\"bottom\">&tau;<sub>I</sub></span></span>&int;<sub>0</sub><sup>t</sup>E(&xi;) d&xi;",
+      equation: `${m}(t) = ${bhat} + K<sub>c</sub>E(t) + <span class="frac"><span class="top">K<sub>c</sub></span><span class="bottom">&tau;<sub>I</sub></span></span>&int;<sub>0</sub><sup>t</sup>E(&xi;) d&xi;`,
     };
   }
   if (controlMode === "pd") {
     return {
       label: "PD",
-      equation: "D(t) = D&#770; + K<sub>c</sub>E(t) + K<sub>c</sub>&tau;<sub>D</sub><span class=\"frac\"><span class=\"top\">dE</span><span class=\"bottom\">dt</span></span>",
+      equation: `${m}(t) = ${bhat} + K<sub>c</sub>E(t) + K<sub>c</sub>&tau;<sub>D</sub><span class="frac"><span class="top">dE</span><span class="bottom">dt</span></span>`,
     };
   }
   if (controlMode === "pid") {
     return {
       label: "PID",
-      equation: "D(t) = D&#770; + K<sub>c</sub>E(t) + <span class=\"frac\"><span class=\"top\">K<sub>c</sub></span><span class=\"bottom\">&tau;<sub>I</sub></span></span>&int;<sub>0</sub><sup>t</sup>E(&xi;) d&xi; + K<sub>c</sub>&tau;<sub>D</sub><span class=\"frac\"><span class=\"top\">dE</span><span class=\"bottom\">dt</span></span>",
+      equation: `${m}(t) = ${bhat} + K<sub>c</sub>E(t) + <span class="frac"><span class="top">K<sub>c</sub></span><span class="bottom">&tau;<sub>I</sub></span></span>&int;<sub>0</sub><sup>t</sup>E(&xi;) d&xi; + K<sub>c</sub>&tau;<sub>D</sub><span class="frac"><span class="top">dE</span><span class="bottom">dt</span></span>`,
     };
   }
   return {
     label: "Proporcional (P)",
-    equation: "D(t) = D&#770; + K<sub>c</sub>E(t)",
+    equation: `${m}(t) = ${bhat} + K<sub>c</sub>E(t)`,
   };
 }
 
@@ -204,7 +225,8 @@ function controlIsActive(cultureMode = document.getElementById("culture_mode").v
 
 function syncControlBounds() {
   const cultureMode = document.getElementById("culture_mode").value;
-  const meta = actuatorMeta(cultureMode);
+  const target = document.getElementById("control_target").value;
+  const meta = actuatorMeta(cultureMode, target);
   const minInput = document.getElementById("control_min");
   const maxInput = document.getElementById("control_max");
   const minLabel = document.getElementById("control-min-label");
@@ -214,7 +236,7 @@ function syncControlBounds() {
   minInput.max = meta.max;
   minInput.step = meta.step;
   maxInput.min = meta.min;
-  maxInput.max = 1.5;
+  maxInput.max = meta.max;
   maxInput.step = meta.step;
 
   if (Number(minInput.value) < Number(minInput.min)) minInput.value = minInput.min;
@@ -231,9 +253,15 @@ function updateConditionalControls() {
   const cultureMode = document.getElementById("culture_mode").value;
   const vmaxMode = document.getElementById("vmax_mode").value;
   const controlSelect = document.getElementById("control_mode");
+  const controlVariable = document.getElementById("control_variable").value;
+  const controlTarget = document.getElementById("control_target").value;
   let controlMode = controlSelect.value;
   const volumeLabel = document.getElementById("working-volume-label");
   const dilutionLabel = document.getElementById("d-parameter-label");
+  const srLabel = document.getElementById("sr-parameter-label");
+  const setpointLabel = document.getElementById("control-setpoint-label");
+  const kcLabel = document.getElementById("control-kc-label");
+  const controlSectionDescription = document.getElementById("control-section-description");
 
   if (volumeLabel) {
     volumeLabel.innerHTML =
@@ -250,9 +278,27 @@ function updateConditionalControls() {
     controlMode = "off";
   }
   const controlActive = controlAvailable && controlMode !== "off";
+  const actuator = actuatorMeta(cultureMode, controlTarget);
+  const variable = controlledVariableMeta(controlVariable);
 
   if (dilutionLabel) {
-    dilutionLabel.innerHTML = controlActive ? "D<sub>0</sub> (h<sup>-1</sup>)" : "D (h<sup>-1</sup>)";
+    dilutionLabel.innerHTML = controlActive && controlTarget === "D" ? actuator.baseLabel : "D (h<sup>-1</sup>)";
+  }
+  if (srLabel) {
+    srLabel.innerHTML = controlActive && controlTarget === "S_r"
+      ? `${actuator.baseLabel}`
+      : "S<sub>r</sub> (sustrato en la alimentación, g/L)";
+  }
+  if (setpointLabel) {
+    setpointLabel.innerHTML = `${variable.setpoint} (${variable.unit})`;
+  }
+  if (kcLabel) {
+    kcLabel.innerHTML = controlTarget === "S_r"
+      ? `K<sub>c</sub> ((g/L) / (${variable.unit}))`
+      : `K<sub>c</sub> (h<sup>-1</sup> / (${variable.unit}))`;
+  }
+  if (controlSectionDescription) {
+    controlSectionDescription.innerHTML = `Lazo cerrado en quimiostato con error E(t)=${variable.equation} y ${actuator.variable}(t) como variable manipulada.`;
   }
 
   document.querySelectorAll(".parameter-conditional").forEach((node) => {
@@ -296,17 +342,15 @@ function updateConditionalControls() {
   if (controlCard) controlCard.classList.toggle("parameter-hidden", !controlActive);
   if (controlPlotCard) controlPlotCard.classList.toggle("parameter-hidden", !controlActive);
 
-  const actuator = actuatorMeta(cultureMode);
-  const variable = controlledVariableMeta("S");
   const controlOutputLabel = document.getElementById("control-output-label");
   const controlPlotTitle = document.getElementById("control-plot-title");
   const controlPlotDescription = document.getElementById("control-plot-description");
   if (controlOutputLabel) controlOutputLabel.textContent = `${actuator.label} final`;
   if (controlPlotTitle) controlPlotTitle.textContent = `Seguimiento de ${variable.label}`;
   if (controlPlotDescription) {
-    const controlMeta = controlModeMeta(controlMode);
+    const controlMeta = controlModeMeta(controlMode, actuator);
     controlPlotDescription.textContent =
-      `Ley activa: ${controlMeta.label}. La simulacion arranca en D0 y luego D(t) evoluciona con E(t)=S(t)-Sset, saturada entre Dmin y Dmax.`;
+      `Ley activa: ${controlMeta.label}. La simulacion usa E(t)=${variable.key}(t)-${variable.setpoint} y limita ${actuator.variable}(t) entre los valores minimo y maximo configurados.`;
   }
 
   updateControlText(model, cultureMode);
@@ -316,12 +360,17 @@ function updateCultureText(model, productMode, cultureMode) {
   const hasDeathTerm = model === "monod_cell_death";
   const hasDilution  = cultureMode === "fedbatch" || cultureMode === "continuous";
   const controlDrivenDilution = cultureMode === "continuous" && controlIsActive(cultureMode);
+  const controlTarget = document.getElementById("control_target").value;
   const dilutionTerm =
     cultureMode === "fedbatch"
       ? `<span class="frac"><span class="top">F</span><span class="bottom">V</span></span>`
       : controlDrivenDilution
-        ? "D(t)"
+        ? (controlTarget === "D" ? "D(t)" : "D")
         : "D";
+  const feedSubstrateTerm =
+    cultureMode === "continuous" && controlDrivenDilution && controlTarget === "S_r"
+      ? "S<sub>r</sub>(t)"
+      : "S<sub>r</sub>";
 
   // System title
   const titleEl = document.getElementById("system-title");
@@ -343,7 +392,7 @@ function updateCultureText(model, productMode, cultureMode) {
   // Substrate balance
   let substrateHtml = `<span class="derivative">dS/dt</span> = &minus;<span class="frac"><span class="top">μX</span><span class="bottom">Y<sub>x/s</sub></span></span>`;
   if (hasDilution) {
-    substrateHtml += ` + ${dilutionTerm}(S<sub>r</sub> &minus; S)`;
+    substrateHtml += ` + ${dilutionTerm}(${feedSubstrateTerm} &minus; S)`;
   }
   document.getElementById("substrate-balance").innerHTML = substrateHtml;
 
@@ -379,8 +428,12 @@ function updateControlText(model, cultureMode) {
   if (!active) return;
 
   const controlMode = document.getElementById("control_mode").value;
-  const controlMeta = controlModeMeta(controlMode);
-  errorEl.innerHTML = "E(t) = S(t) - S&#770;";
+  const controlVariable = document.getElementById("control_variable").value;
+  const controlTarget = document.getElementById("control_target").value;
+  const variable = controlledVariableMeta(controlVariable);
+  const actuator = actuatorMeta(cultureMode, controlTarget);
+  const controlMeta = controlModeMeta(controlMode, actuator);
+  errorEl.innerHTML = `E(t) = ${variable.equation}`;
   lawEl.innerHTML = controlMeta.equation;
 }
 
@@ -422,13 +475,15 @@ function updateInsight(summary, params) {
   const { culture_mode, growth_model, mu_max, Ki, S0, kd, Kip, kp } = params;
 
   if (controlIsActive(culture_mode)) {
-    const actuator = actuatorMeta(culture_mode);
-    const controlMeta = controlModeMeta(params.control_mode);
+    const actuator = actuatorMeta(culture_mode, params.control_target);
+    const variable = controlledVariableMeta(params.control_variable);
+    const controlMeta = controlModeMeta(params.control_mode, actuator);
     const isIntegralOnly = params.control_mode === "integral" && growth_model === "haldane";
     if (isIntegralOnly) {
       message = `Advertencia: el control integral aislado no puede estabilizar el estado estacionario inestable de Haldane. Se requiere al menos una acción proporcional (PI o PID).`;
     } else {
-      message = `El lazo cerrado usa ${controlMeta.label} sobre D(t). La simulacion parte de D0=${fmt(params.D, 3, actuator.unit)} y termina en D=${fmt(summary.final_actuator, 3, actuator.unit)}.`;
+      const initialActuator = params.control_target === "S_r" ? params.S_r : params.D;
+      message = `El lazo cerrado usa ${controlMeta.label} sobre ${actuator.variable}(t) para regular ${variable.label}. La simulacion parte de ${fmt(initialActuator, 3, actuator.unit)} y termina en ${fmt(summary.final_actuator, 3, actuator.unit)}.`;
     }
   } else if (culture_mode === "continuous") {
     if (params.D >= mu_max * 0.9) {
@@ -485,7 +540,10 @@ function updateMetrics(summary) {
   }
   const controlOutput = document.getElementById("control-output");
   if (controlOutput) {
-    const actuator = actuatorMeta(document.getElementById("culture_mode").value);
+    const actuator = actuatorMeta(
+      document.getElementById("culture_mode").value,
+      document.getElementById("control_target").value,
+    );
     controlOutput.textContent =
       summary.final_actuator === null || summary.final_actuator === undefined
         ? "-"
@@ -720,8 +778,8 @@ function renderControlPlot(series, params) {
     return;
   }
 
-  const variable = controlledVariableMeta("S");
-  const actuator = actuatorMeta(params.culture_mode);
+  const variable = controlledVariableMeta(params.control_variable);
+  const actuator = actuatorMeta(params.culture_mode, params.control_target);
   const actuatorRange = computeAxisRange(series.actuator, { includeZero: true, minPad: 0.02 });
 
   Plotly.newPlot("control-plot", [
@@ -732,7 +790,7 @@ function renderControlPlot(series, params) {
     },
     {
       x: series.t, y: series.setpoint,
-      name: "Sset", type: "scatter", mode: "lines",
+      name: variable.setpoint, type: "scatter", mode: "lines",
       line: { color: C.kinetics, width: 2, dash: "dash" },
     },
     {
@@ -796,11 +854,14 @@ function updateReactorMode(mode) {
   svg.classList.add(`mode-${mode}`);
   if (eq) {
     const controlledContinuous = mode === "continuous" && controlIsActive(mode);
+    const controlTarget = document.getElementById("control_target").value;
     const labels = {
       batch:      "Sin flujos \xB7 V constante",
       fedbatch:   "dV/dt = F \xB7 D(t) = F/V(t) decrece",
       continuous: controlledContinuous
-        ? "Fin = Fout \xB7 D(t) ajustada por control"
+        ? (controlTarget === "S_r"
+          ? "Fin = Fout \xB7 D constante, S_r(t) ajustada por control"
+          : "Fin = Fout \xB7 D(t) ajustada por control")
         : "Fin = Fout \xB7 D = F/V = cte.",
     };
     eq.textContent = labels[mode] ?? "";
@@ -882,6 +943,8 @@ document.getElementById("culture_mode").addEventListener("input", () => {
 });
 
 document.getElementById("control_mode").addEventListener("input", handleControlChange);
+document.getElementById("control_variable").addEventListener("input", handleControlChange);
+document.getElementById("control_target").addEventListener("input", handleControlChange);
 
 // ── Guide section toggle ──────────────────────────────────────────────────────
 (function () {
@@ -936,8 +999,9 @@ function muHaldanePrime(s, muMax, ks, ki) {
 function computeStabilityAnalysis(params) {
   const mode  = params.culture_mode;
   const model = params.growth_model;
+  const canonicalLoop = params.control_variable === "S" && params.control_target === "D";
 
-  if (mode !== "continuous" || !["monod", "haldane"].includes(model)) {
+  if (mode !== "continuous" || !["monod", "haldane"].includes(model) || !canonicalLoop) {
     return null;
   }
 
@@ -1009,7 +1073,7 @@ function computeStabilityAnalysis(params) {
     const olStable = trA < 0 && detA > 0;
 
     // Control active?
-    const controlActive = controlIsActive();
+    const controlActive = controlIsActive(params.culture_mode) && canonicalLoop;
     const kc = params.control_kc;
 
     let acl11 = null, acl12 = null, acl21 = null, acl22 = null;
@@ -1094,9 +1158,14 @@ function renderStabilityLive(params) {
   const results = computeStabilityAnalysis(params);
 
   if (!results || results.length === 0) {
-    container.innerHTML = `<p class="stability-no-control">
-      Activa el modo continuo con cinética de Monod o Haldane para ver los cálculos en tiempo real.
-    </p>`;
+    const canonicalLoop = params.control_variable === "S" && params.control_target === "D";
+    container.innerHTML = canonicalLoop
+      ? `<p class="stability-no-control">
+          Activa el modo continuo con cinética de Monod o Haldane para ver los cálculos en tiempo real.
+        </p>`
+      : `<p class="stability-no-control">
+          El análisis local de lazo cerrado mostrado aquí está derivado para error en S y actuador D. Con la configuración actual, la tarjeta conserva solo esa referencia teórica.
+        </p>`;
     return;
   }
 
@@ -1158,7 +1227,7 @@ function renderStabilityLive(params) {
         </div>`;
     } else if (r.controlActive) {
       clSection = `<p class="stability-no-control" style="margin-top:0.8rem">
-        El análisis de lazo cerrado mostrado aquí corresponde al caso proporcional del capítulo 4. Con ${controlModeMeta(params.control_mode).label}, esta tarjeta conserva el análisis de lazo abierto.
+        El análisis de lazo cerrado mostrado aquí corresponde al caso proporcional con error en S y actuador D. Con ${controlModeMeta(params.control_mode, actuatorMeta(params.culture_mode, params.control_target)).label}, esta tarjeta conserva el análisis de lazo abierto.
       </p>`;
     } else {
       clSection = `<p class="stability-no-control" style="margin-top:0.8rem">
