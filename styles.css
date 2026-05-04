@@ -352,6 +352,42 @@ a { color: inherit; }
   border-top: 1px solid var(--md-outline-variant);
 }
 
+.primary-config {
+  margin-bottom: 4px;
+  padding: 18px;
+  border-radius: var(--md-shape-large);
+  background:
+    linear-gradient(180deg, rgba(26,111,232,.10), rgba(26,111,232,.03)),
+    var(--md-surface-container-lowest);
+  border: 1px solid rgba(26,111,232,.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
+}
+
+.primary-config + .panel-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.primary-choice-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.primary-choice {
+  padding: 12px 12px 10px;
+  border-radius: var(--md-shape-medium);
+  background: rgba(255,255,255,.78);
+  border: 1px solid rgba(26,111,232,.16);
+}
+
+.primary-choice span {
+  color: var(--md-primary);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
 /* ── Section / card headings ────────────────────────────── */
 .section-title h2,
 .card-header h2,
@@ -470,6 +506,20 @@ a { color: inherit; }
   font-size: 0.9rem;
   cursor: pointer;
   transition: border-color 150ms ease;
+}
+.select-control-emphasis {
+  background-color: rgba(26,111,232,.06);
+  border-color: rgba(26,111,232,.45);
+  color: var(--md-on-primary-container);
+  font-weight: 700;
+}
+.select-control-emphasis:hover {
+  border-color: var(--md-primary);
+  background-color: rgba(26,111,232,.09);
+}
+.select-control-emphasis:focus {
+  border: 2px solid var(--md-primary);
+  background-color: rgba(26,111,232,.12);
 }
 .select-control:hover {
   border-color: var(--md-on-surface);

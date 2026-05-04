@@ -166,7 +166,7 @@
             <!-- ── mode equation label ── -->
             <text id="r-eq-text" x="130" y="178" text-anchor="middle"
                   font-size="9.5" font-weight="600" fill="#3a4a5a"
-                  font-family="IBM Plex Sans, sans-serif">Sin flujos · V constante</text>
+                  font-family="IBM Plex Sans, sans-serif">Fin = Fout · D = F/V = cte.</text>
           </svg>
         </figure>
 
@@ -174,11 +174,11 @@
         <div class="reactor-meta">
           <div class="reactor-meta-item">
             <span class="reactor-meta-label">Modelo</span>
-            <strong id="hero-model-name" class="reactor-meta-value">Monod</strong>
+            <strong id="hero-model-name" class="reactor-meta-value">Haldane / Andrews</strong>
           </div>
           <div class="reactor-meta-item">
             <span class="reactor-meta-label">Modo</span>
-            <strong id="hero-culture-name" class="reactor-meta-value">Lote (Batch)</strong>
+            <strong id="hero-culture-name" class="reactor-meta-value">Continuo (Chemostat)</strong>
           </div>
         </div>
 
@@ -187,24 +187,53 @@
 
     <main class="layout">
       <aside class="control-panel">
-        <section class="panel-section">
+        <section class="panel-section primary-config">
           <div class="section-title">
-            <h2>Microorganismo</h2>
-            <p>Modelo de crecimiento y parámetros cinéticos.</p>
+            <h2>Configuración principal</h2>
+            <p>Selecciona primero la cinética, el modo de cultivo y la estrategia de control.</p>
           </div>
-          <div class="control-list">
-            <label class="control">
-              <span>Ecuación de crecimiento</span>
-              <select id="growth_model" class="select-control">
+          <div class="primary-choice-grid">
+            <label class="control primary-choice">
+              <span>Cinética de crecimiento</span>
+              <select id="growth_model" class="select-control select-control-emphasis">
                 <option value="monod">Monod</option>
                 <option value="monod_cell_death">Monod con muerte celular</option>
-                <option value="haldane">Haldane / Andrews</option>
+                <option value="haldane" selected>Haldane / Andrews</option>
                 <option value="product_competitive">Inhibición competitiva por producto</option>
                 <option value="product_noncompetitive">Inhibición no competitiva por producto</option>
                 <option value="product_linear">Inhibición lineal por producto</option>
                 <option value="product_exponential">Inhibición exponencial por producto</option>
               </select>
             </label>
+            <label class="control primary-choice">
+              <span>Modo de cultivo</span>
+              <select id="culture_mode" class="select-control select-control-emphasis">
+                <option value="batch">Lote (Batch)</option>
+                <option value="fedbatch">Lote alimentado (Fed-batch)</option>
+                <option value="continuous" selected>Continuo (Chemostat)</option>
+              </select>
+            </label>
+            <label class="control primary-choice">
+              <span>Esquema de control</span>
+              <select id="control_mode" class="select-control select-control-emphasis">
+                <option value="off" selected>Sin control</option>
+                <option value="proportional">Proporcional (P)</option>
+                <option value="integral">Integral (I)</option>
+                <option value="derivative">Derivativo (D)</option>
+                <option value="pi">PI</option>
+                <option value="pd">PD</option>
+                <option value="pid">PID</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-title">
+            <h2>Microorganismo</h2>
+            <p>Parámetros cinéticos y de formación de producto del microorganismo.</p>
+          </div>
+          <div class="control-list">
             <label class="control">
               <span>&mu;<sub>max</sub> (h<sup>-1</sup>)</span>
               <input id="mu_max" class="number-control" type="number" min="0" step="0.01" value="1">
@@ -236,8 +265,8 @@
             <label class="control">
               <span>Modelo de q<sub>p</sub></span>
               <select id="product_mode" class="select-control">
-                <option value="none">Sin formación de producto</option>
-                <option value="growth_associated" selected>Asociado al crecimiento</option>
+                <option value="none" selected>Sin formación de producto</option>
+                <option value="growth_associated">Asociado al crecimiento</option>
                 <option value="nongrowth_associated">No asociado al crecimiento</option>
               </select>
             </label>
@@ -255,17 +284,9 @@
         <section class="panel-section">
           <div class="section-title">
             <h2>Biorreactor</h2>
-            <p>Modo de operación y condiciones del reactor.</p>
+            <p>Condiciones de operación y alimentación del reactor.</p>
           </div>
           <div class="control-list">
-            <label class="control">
-              <span>Modo de cultivo</span>
-              <select id="culture_mode" class="select-control">
-                <option value="batch">Lote (Batch)</option>
-                <option value="fedbatch">Lote alimentado (Fed-batch)</option>
-                <option value="continuous">Continuo (Chemostat)</option>
-              </select>
-            </label>
             <label class="control">
               <span id="working-volume-label">Volumen de trabajo V<sub>0</sub> (L)</span>
               <input id="V_working" class="number-control" type="number" min="0.001" step="0.1" value="2">
@@ -304,11 +325,11 @@
           <div class="control-list">
             <label class="control">
               <span>X<sub>0</sub> (g/L)</span>
-              <input id="X0" class="number-control" type="number" min="0" step="0.01" value="0.2">
+              <input id="X0" class="number-control" type="number" min="0" step="0.01" value="20">
             </label>
             <label class="control">
               <span>S<sub>0</sub> (g/L)</span>
-              <input id="S0" class="number-control" type="number" min="0" step="0.1" value="10">
+              <input id="S0" class="number-control" type="number" min="0" step="0.1" value="45">
             </label>
             <label class="control">
               <span>P<sub>0</sub> (g/L)</span>
@@ -316,7 +337,7 @@
             </label>
             <label class="control">
               <span>&Delta;t (h)</span>
-              <input id="dt" class="number-control" type="number" min="0.0001" step="0.01" value="0.05">
+              <input id="dt" class="number-control" type="number" min="0.0001" step="0.01" value="0.01">
             </label>
             <label class="control">
               <span>Tiempo final (h)</span>
@@ -328,21 +349,9 @@
         <section class="panel-section">
           <div class="section-title">
             <h2>Control</h2>
-            <p id="control-section-description">Lazo cerrado en quimiostato con error E(t)=S(t)-S&#770; y D(t) como variable manipulada.</p>
+            <p id="control-section-description">Parámetros del lazo de control y de la referencia deseada.</p>
           </div>
           <div class="control-list">
-            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane">
-              <span>Esquema de control</span>
-              <select id="control_mode" class="select-control">
-                <option value="off" selected>Sin control</option>
-                <option value="proportional">Proporcional (P)</option>
-                <option value="integral">Integral (I)</option>
-                <option value="derivative">Derivativo (D)</option>
-                <option value="pi">PI</option>
-                <option value="pd">PD</option>
-                <option value="pid">PID</option>
-              </select>
-            </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
               <span>Variable controlada</span>
               <select id="control_variable" class="select-control">
@@ -360,11 +369,11 @@
             </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
               <span id="control-setpoint-label">S<sub>set</sub> (g/L)</span>
-              <input id="control_setpoint" class="number-control" type="number" min="0" step="0.1" value="5">
+              <input id="control_setpoint" class="number-control" type="number" min="0" step="0.1" value="23.96">
             </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
               <span id="control-kc-label">K<sub>c</sub> (h<sup>-1</sup> / (g/L))</span>
-              <input id="control_kc" class="number-control" type="number" step="any" value="-0.02">
+              <input id="control_kc" class="number-control" type="number" step="any" value="-0.2">
             </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active" data-control-modes="integral,pi,pid">
               <span>&tau;<sub>I</sub> (h)</span>
