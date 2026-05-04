@@ -872,7 +872,6 @@ async function runSimulation() {
   updateMetrics(result.summary);
   updateInsight(result.summary, params);
   renderTimeSeries(result.series);
-  renderRatePlot(result.series);
   renderPhasePlot(result.series);
   renderVolumePlot(result.series);
   renderControlPlot(result.series, params);
