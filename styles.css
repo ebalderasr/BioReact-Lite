@@ -1184,6 +1184,107 @@ a { color: inherit; }
   font-style: italic;
 }
 
+/* step-by-step derivation block */
+.deriv-block {
+  margin: 0.9rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.deriv-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0 1rem;
+  padding: 0.55rem 1rem;
+  font-family: "Space Grotesk", "IBM Plex Sans", sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-left: 3px solid var(--md-outline-variant);
+  background: var(--md-surface-container-low);
+}
+
+.deriv-step:first-child { border-radius: var(--md-shape-small) var(--md-shape-small) 0 0; }
+.deriv-step:last-child  { border-radius: 0 0 var(--md-shape-small) var(--md-shape-small); }
+.deriv-step:only-child  { border-radius: var(--md-shape-small); }
+
+.deriv-step + .deriv-step { border-top: 1px solid var(--md-outline-variant); }
+
+.deriv-step.deriv-highlight {
+  border-left-color: var(--md-primary);
+  background: rgba(26,111,232,0.06);
+  font-weight: 600;
+}
+
+.deriv-step.deriv-result {
+  border-left-color: #2e7d32;
+  background: rgba(46,125,50,0.07);
+  font-weight: 700;
+  color: #1b5e20;
+}
+
+.deriv-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--md-on-surface-variant);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.deriv-eq {
+  font-family: "Space Grotesk", "IBM Plex Sans", sans-serif;
+  line-height: 1.6;
+}
+
+/* crossed-out cancelled term */
+.cancel {
+  text-decoration: line-through;
+  color: var(--md-on-surface-variant);
+  opacity: 0.55;
+  font-weight: 400;
+}
+
+/* highlighted key term */
+.key-term {
+  color: var(--md-primary);
+  font-weight: 700;
+}
+
+/* boxed key result inside a paragraph */
+.inline-box {
+  display: inline-block;
+  padding: 0.05em 0.35em;
+  border: 1.5px solid var(--md-primary);
+  border-radius: 4px;
+  color: var(--md-primary);
+  font-weight: 700;
+  margin: 0 0.1em;
+}
+
+/* divider label between logical groups of cards */
+.stability-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.8rem 0;
+  color: var(--md-on-surface-variant);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.stability-divider::before,
+.stability-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--md-outline-variant);
+}
+
 /* ================================================================
    HEADER & FOOTER  –  HostCell brand identity, do not modify
    ================================================================ */

@@ -862,180 +862,471 @@
               <!-- ─── Teaching cards ─── -->
               <section class="teaching-panel">
 
+                <!-- ══ 1. Por qué linearizar ══ -->
                 <article class="teaching-card">
-                  <h3>¿Por qué linearizar el quimiostato?</h3>
+                  <h3>El sistema no lineal: punto de partida</h3>
                   <p>
-                    El sistema de balances del quimiostato es <em>no lineal</em>: la cinética μ(S) aparece multiplicada por X y dividida dentro de la tasa de consumo de sustrato. Eso impide obtener una solución analítica cerrada para trayectorias arbitrarias. Sin embargo, cerca de un estado estacionario (X̂, Ŝ) el comportamiento del sistema puede aproximarse muy bien por un sistema <em>lineal</em>, usando la expansión de Taylor de primer orden.
-                  </p>
-                  <p>
-                    Esta aproximación es útil por dos razones. Primero, los sistemas lineales tienen soluciones exactas en términos de eigenvalores, lo que permite predecir si las perturbaciones crecerán o decaerán. Segundo, al incluir la dilución D como entrada manipulable, la misma linealización permite calcular qué ganancia de control K<sub>c</sub> garantiza la estabilidad, antes de hacer una sola simulación.
-                  </p>
-                </article>
-
-                <article class="teaching-card">
-                  <h3>Variables de desviación: trabajar alrededor del punto de operación</h3>
-                  <p>
-                    Sean (X̂, Ŝ, D̂) los valores en el estado estacionario de interés. Se definen las variables de desviación:
-                  </p>
-                  <div class="textbook-equation textbook-equation-compact">
-                    X' = X &minus; X&#770;&nbsp;&nbsp;
-                    S' = S &minus; S&#770;&nbsp;&nbsp;
-                    D' = D &minus; D&#770;
-                  </div>
-                  <p>
-                    Miden cuánto se aparta el sistema de su punto nominal. La ley de control proporcional toma la forma compacta:
-                  </p>
-                  <div class="textbook-equation textbook-equation-compact">
-                    D'(t) = K<sub>c</sub> · S'(t) = K<sub>c</sub>(S &minus; S&#770;)
-                  </div>
-                  <p>
-                    Esto equivale exactamente a la forma implementada en la app: D(t) = D̂ + K<sub>c</sub>·E(t) con E(t) = S(t) &minus; Ŝ. La ventaja de la notación de desviaciones es que el término constante D̂ desaparece de las ecuaciones y el análisis matricial queda más limpio.
-                  </p>
-                </article>
-
-                <article class="teaching-card">
-                  <h3>Linealización: la matriz A y el vector B</h3>
-                  <p>
-                    Expandiendo los balances de biomasa y sustrato en serie de Taylor de primer orden alrededor de (X̂, Ŝ, D̂) y usando que f₁(X̂, Ŝ, D̂) = f₂(X̂, Ŝ, D̂) = 0 (el punto es estacionario), el sistema queda:
+                    Los balances del quimiostato con dilución variable son un sistema de dos EDOs acopladas. Escrito en función de las dos variables de estado X y S, con D(t) como entrada:
                   </p>
                   <div class="textbook-equation">
+                    f<sub>1</sub>(X,S,D) =
+                    <span class="frac"><span class="top">dX</span><span class="bottom">dt</span></span>
+                    = (&mu;(S) &minus; D)X
+                  </div>
+                  <div class="textbook-equation">
+                    f<sub>2</sub>(X,S,D) =
+                    <span class="frac"><span class="top">dS</span><span class="bottom">dt</span></span>
+                    = D(S<sub>r</sub> &minus; S) &minus;
+                    <span class="frac"><span class="top">&mu;(S)X</span><span class="bottom">Y<sub>x/s</sub></span></span>
+                  </div>
+                  <p>
+                    La no linealidad viene de dos sitios: el producto μ(S)·X (cinética multiplicada por biomasa) y el producto D·S en el balance de sustrato. No existe solución analítica cerrada cuando μ(S) es no lineal. Sin embargo, <em>cerca de cualquier punto de operación estacionario</em> se puede sustituir el sistema completo por uno lineal, que sí tiene solución exacta. Esa solución exacta es la que da los eigenvalores y los tiempos de convergencia.
+                  </p>
+                </article>
+
+                <!-- ══ 2. Variables de desviación ══ -->
+                <article class="teaching-card">
+                  <h3>Variables de desviación: reescribir el sistema alrededor de (X̂, Ŝ, D̂)</h3>
+                  <p>
+                    Sea (X̂, Ŝ, D̂) el estado estacionario de interés. Se cumple que f₁(X̂, Ŝ, D̂) = 0 y f₂(X̂, Ŝ, D̂) = 0, es decir:
+                  </p>
+                  <div class="rk-block">
+                    <div>(&mu;(S&#770;) &minus; D&#770;)X&#770; = 0 &nbsp;&rArr;&nbsp; <strong>&mu;(S&#770;) = D&#770;</strong></div>
+                    <div>D&#770;(S<sub>r</sub> &minus; S&#770;) &minus; &mu;(S&#770;)X&#770;/Y<sub>x/s</sub> = 0 &nbsp;&rArr;&nbsp; <strong>X&#770; = (S<sub>r</sub> &minus; S&#770;)Y<sub>x/s</sub></strong></div>
+                  </div>
+                  <p>
+                    Estas dos relaciones serán las que permitan cancelar términos más adelante. Ahora se definen las <em>variables de desviación</em>:
+                  </p>
+                  <div class="textbook-equation textbook-equation-compact">
+                    X = X&#770; + X'&nbsp;&nbsp;&nbsp;
+                    S = S&#770; + S'&nbsp;&nbsp;&nbsp;
+                    D = D&#770; + D'
+                  </div>
+                  <p>
+                    X', S' y D' miden cuánto se aparta cada cantidad de su valor nominal. Cuando el sistema está en el estado estacionario, X' = S' = D' = 0. Cuando hay una perturbación, X' y S' son distintos de cero y el objetivo del control es hacer que vuelvan a cero.
+                  </p>
+                  <div class="concept-box">
+                    La ley de control proporcional en variables de desviación es simplemente<br>
+                    D'(t) = K<sub>c</sub>·S'(t) &nbsp;⟺&nbsp; D(t) = D&#770; + K<sub>c</sub>(S(t) &minus; S&#770;)
+                  </div>
+                </article>
+
+                <!-- ══ 3. Linealización del balance de biomasa ══ -->
+                <div class="stability-divider"><span>Linealización del balance de biomasa</span></div>
+
+                <article class="teaching-card">
+                  <h3>Balance de biomasa: sustitución y expansión de Taylor</h3>
+                  <p>
+                    Se sustituye X = X̂ + X', S = Ŝ + S', D = D̂ + D' en f₁ y se expande μ(Ŝ + S') en serie de Taylor de primer orden:
+                  </p>
+                  <div class="concept-box" style="margin-bottom:0.9rem">
+                    <strong>Expansión de Taylor de μ alrededor de Ŝ:</strong><br>
+                    &mu;(S&#770; + S') &asymp; &mu;(S&#770;) + &mu;'(S&#770;)·S' + O(S'²)
+                  </div>
+                  <div class="deriv-block">
+                    <div class="deriv-step">
+                      <span class="deriv-label">Original</span>
+                      <span class="deriv-eq">
+                        <span class="frac frac-inline"><span class="top">dX'</span><span class="bottom">dt</span></span>
+                        = (&mu;(S&#770; + S') &minus; D&#770; &minus; D')(X&#770; + X')
+                      </span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">Taylor en μ</span>
+                      <span class="deriv-eq">
+                        = (&mu;(S&#770;) + &mu;'(S&#770;)S' &minus; D&#770; &minus; D')(X&#770; + X')
+                      </span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">Expandir</span>
+                      <span class="deriv-eq">
+                        = <span class="cancel">(&mu;(S&#770;)&minus;D&#770;)X&#770;</span>
+                        + (&mu;(S&#770;)&minus;D&#770;)X'
+                        + X&#770;&mu;'(S&#770;)S'
+                        &minus; X&#770;D'
+                        + <span class="cancel">&mu;'(S&#770;)S'·X' &minus; D'·X'</span>
+                      </span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">Cancelar SS</span>
+                      <span class="deriv-eq">
+                        &mu;(S&#770;) = D&#770; &rArr; <span class="cancel">(&mu;&minus;D&#770;)X&#770; = 0</span>
+                        &nbsp;y&nbsp; <span class="cancel">(&mu;&minus;D&#770;)X' = 0</span>.
+                        Términos cruzados X'S' y X'D' de orden 2 &rarr; despreciar.
+                      </span>
+                    </div>
+                    <div class="deriv-step deriv-result">
+                      <span class="deriv-label">Resultado</span>
+                      <span class="deriv-eq">
+                        <span class="frac frac-inline"><span class="top">dX'</span><span class="bottom">dt</span></span>
+                        = <span class="key-term">X&#770;&mu;'(S&#770;)</span>·S'
+                        <span class="key-term">&minus; X&#770;</span>·D'
+                      </span>
+                    </div>
+                  </div>
+                  <p>
+                    Lo que queda es completamente lineal en X', S' y D'. El coeficiente de S' es <span class="inline-box">a₁₂ = X̂·μ'(Ŝ)</span> y el coeficiente de D' es <span class="inline-box">b₁ = −X̂</span>. El coeficiente de X' es cero: la biomasa no se autoregula directamente, solo responde a cambios en S y en D.
+                  </p>
+                </article>
+
+                <!-- ══ 4. Linealización del balance de sustrato ══ -->
+                <div class="stability-divider"><span>Linealización del balance de sustrato</span></div>
+
+                <article class="teaching-card">
+                  <h3>Balance de sustrato: sustitución y expansión de Taylor</h3>
+                  <p>
+                    Se aplica el mismo procedimiento a f₂. La sustitución de D = D̂ + D' y μ(Ŝ+S') ≈ μ(Ŝ)+μ'(Ŝ)·S' da:
+                  </p>
+                  <div class="deriv-block">
+                    <div class="deriv-step">
+                      <span class="deriv-label">Original</span>
+                      <span class="deriv-eq">
+                        <span class="frac frac-inline"><span class="top">dS'</span><span class="bottom">dt</span></span>
+                        = (D&#770;+D')(S<sub>r</sub>&minus;S&#770;&minus;S')
+                        &minus;
+                        <span class="frac frac-inline"><span class="top">(&mu;(S&#770;)+&mu;'(S&#770;)S')(X&#770;+X')</span><span class="bottom">Y<sub>x/s</sub></span></span>
+                      </span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">Expandir</span>
+                      <span class="deriv-eq">
+                        = <span class="cancel">D&#770;(S<sub>r</sub>&minus;S&#770;)</span>
+                        &minus; D&#770;·S'
+                        + D'·(S<sub>r</sub>&minus;S&#770;)
+                        &minus; <span class="cancel">D'·S'</span>
+                        &minus; <span class="cancel">&mu;(S&#770;)X&#770;/Y<sub>x/s</sub></span>
+                        &minus; <span class="frac frac-inline"><span class="top">&mu;(S&#770;)X'</span><span class="bottom">Y<sub>x/s</sub></span></span>
+                        &minus; <span class="frac frac-inline"><span class="top">X&#770;&mu;'(S&#770;)S'</span><span class="bottom">Y<sub>x/s</sub></span></span>
+                        &minus; <span class="cancel">&mu;'S'X'/Y<sub>x/s</sub></span>
+                      </span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">Cancelar SS</span>
+                      <span class="deriv-eq">
+                        Condición SS: <span class="cancel">D&#770;(S<sub>r</sub>&minus;S&#770;) = &mu;(S&#770;)X&#770;/Y<sub>x/s</sub></span>.
+                        Términos D'S' y μ'S'X' son de orden 2 &rarr; despreciar.
+                        Y además &mu;(S&#770;) = D&#770; &rArr;
+                        &minus;&mu;(S&#770;)X'/Y<sub>x/s</sub> = &minus;D&#770;X'/Y<sub>x/s</sub>.
+                      </span>
+                    </div>
+                    <div class="deriv-step deriv-result">
+                      <span class="deriv-label">Resultado</span>
+                      <span class="deriv-eq">
+                        <span class="frac frac-inline"><span class="top">dS'</span><span class="bottom">dt</span></span>
+                        =
+                        <span class="key-term">&minus;<span class="frac frac-inline"><span class="top">D&#770;</span><span class="bottom">Y<sub>x/s</sub></span></span></span>·X'
+                        +
+                        <span class="key-term">(&minus;D&#770; &minus; <span class="frac frac-inline"><span class="top">X&#770;&mu;'(S&#770;)</span><span class="bottom">Y<sub>x/s</sub></span></span>)</span>·S'
+                        +
+                        <span class="key-term">(S<sub>r</sub>&minus;S&#770;)</span>·D'
+                      </span>
+                    </div>
+                  </div>
+                  <p>
+                    Los coeficientes son <span class="inline-box">a₂₁ = −D̂/Yₓ/ₛ</span>,
+                    <span class="inline-box">a₂₂ = −D̂ − X̂μ'(Ŝ)/Yₓ/ₛ</span> y
+                    <span class="inline-box">b₂ = Sᵣ − Ŝ</span>. El signo de a₂₂ depende de μ'(Ŝ): si μ' &lt; 0 (Haldane, rama descendente), el término positivo −X̂μ'/Yₓ/ₛ puede dominar y hacer a₂₂ &gt; 0.
+                  </p>
+                </article>
+
+                <!-- ══ 5. La jacobiana explícita ══ -->
+                <div class="stability-divider"><span>La jacobiana en forma matricial</span></div>
+
+                <article class="teaching-card">
+                  <h3>El sistema linealizado: forma matricial completa</h3>
+                  <p>
+                    Reuniendo los resultados de los dos balances, el sistema linearizado queda:
+                  </p>
+                  <div class="textbook-equation" style="font-size:0.97rem; line-height:2">
                     <span class="frac"><span class="top">d</span><span class="bottom">dt</span></span>
-                    <span style="font-size:1.1em">[X', S']</span><sup>T</sup>
-                    = <strong>A</strong>[X', S']<sup>T</sup> + <strong>B</strong>·D'
+                    <span style="font-size:1.05em">⎡X'⎤</span><br>
+                    <span style="font-size:1.05em">⎣S'⎦</span>
+                    &nbsp;=&nbsp;
+                    <span style="font-size:1.05em">⎡</span>
+                    &nbsp;0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;X&#770;&mu;'(S&#770;)<span style="font-size:1.05em">⎤</span>
+                    <span style="font-size:1.05em">⎢</span>
+                    <br>
+                    <span style="font-size:1.05em">⎣</span>
+                    &minus;D&#770;/Y<sub>x/s</sub>&nbsp;&nbsp;
+                    &minus;D&#770;&minus;X&#770;&mu;'(S&#770;)/Y<sub>x/s</sub>
+                    <span style="font-size:1.05em">⎦</span>
+                    <span style="font-size:1.05em">⎡X'⎤</span><br>
+                    <span style="font-size:1.05em">⎣S'⎦</span>
+                    &nbsp;+&nbsp;
+                    <span style="font-size:1.05em">⎡</span>&minus;X&#770;<span style="font-size:1.05em">⎤</span><br>
+                    <span style="font-size:1.05em">⎣</span>S<sub>r</sub>&minus;S&#770;<span style="font-size:1.05em">⎦</span>
+                    D'
                   </div>
-                  <p>
-                    Las entradas de la matriz <strong>A</strong> son las derivadas parciales de los balances evaluadas en el estado estacionario. Con μ(Ŝ) = D̂ (condición de estacionario):
-                  </p>
+                  <p style="margin-top:0.8rem">Una forma más compacta de leer la misma estructura:</p>
                   <div class="rk-block">
-                    <div>a₁₁ = ∂f₁/∂X|ₛₛ = μ(Ŝ) − D̂ = 0</div>
-                    <div>a₁₂ = ∂f₁/∂S|ₛₛ = X̂ · μ'(Ŝ)</div>
-                    <div>a₂₁ = ∂f₂/∂X|ₛₛ = −D̂ / Yₓ/ₛ</div>
-                    <div>a₂₂ = ∂f₂/∂S|ₛₛ = −D̂ − (X̂/Yₓ/ₛ)·μ'(Ŝ)</div>
-                  </div>
-                  <p>
-                    El vector <strong>B</strong> recoge cómo entra la dilución en cada balance:
-                  </p>
-                  <div class="textbook-equation textbook-equation-compact">
-                    B = [−X̂, &nbsp; S<sub>r</sub> − Ŝ]<sup>T</sup>
+                    <div style="font-weight:700; margin-bottom:0.3rem">Matriz A (jacobiana del sistema en lazo abierto):</div>
+                    <div>A = ⎡ a₁₁  a₁₂ ⎤ = ⎡      0           X̂·μ'(Ŝ)         ⎤</div>
+                    <div>&nbsp;&nbsp;&nbsp;&nbsp;⎣ a₂₁  a₂₂ ⎦ &nbsp;&nbsp;⎣ −D̂/Yₓₛ   −D̂ − X̂·μ'(Ŝ)/Yₓₛ ⎦</div>
+                    <div style="margin-top:0.5rem; font-weight:700">Vector B (cómo entra D' en los balances):</div>
+                    <div>B = ⎡ b₁ ⎤ = ⎡   −X̂    ⎤</div>
+                    <div>&nbsp;&nbsp;&nbsp;&nbsp;⎣ b₂ ⎦ &nbsp;&nbsp;⎣ Sᵣ − Ŝ ⎦</div>
                   </div>
                   <div class="concept-box">
-                    <strong>Interpretación física:</strong> un aumento de D arrastra biomasa hacia el efluente (signo − en B₁) y aporta sustrato fresco cuando S<sub>r</sub> > Ŝ (signo + en B₂). La magnitud de cada componente de B determina qué tan efectivamente la dilución actúa sobre cada variable de estado.
+                    <strong>Por qué a₁₁ = 0 siempre:</strong> en el balance de biomasa,
+                    ∂f₁/∂X = μ(S) − D evaluada en el SS es μ(Ŝ) − D̂ = 0. La biomasa no se autoregula localmente: su única señal de error viene del sustrato (a₁₂) y de la dilución (b₁).<br><br>
+                    <strong>Por qué a₂₁ &lt; 0 siempre:</strong> más biomasa consume más sustrato, por lo que un exceso de X reduce la tasa de cambio de S. Ese efecto es siempre negativo y su magnitud es D̂/Yₓₛ.
                   </div>
                 </article>
 
+                <!-- ══ 6. Cómo D' entra en los balances, ecuación por ecuación ══ -->
+                <div class="stability-divider"><span>Cómo el término de dilución variable modifica cada ecuación</span></div>
+
                 <article class="teaching-card">
-                  <h3>La derivada μ'(Ŝ): el signo que define si el punto es estable</h3>
+                  <h3>D' en el balance de biomasa: por qué b₁ = −X̂</h3>
                   <p>
-                    La derivada μ'(Ŝ) aparece en a₁₂ y a₂₂ y es la clave de la estabilidad en lazo abierto.
+                    En el balance de biomasa, D aparece con signo negativo: D·X. Cuando se sustituye D = D̂ + D':
+                  </p>
+                  <div class="deriv-block">
+                    <div class="deriv-step">
+                      <span class="deriv-label">Término D en f₁</span>
+                      <span class="deriv-eq">−D·X = −(D&#770; + D')(X&#770; + X') = <span class="cancel">&minus;D&#770;X&#770;</span> &minus; D&#770;X' &minus; D'X&#770; &minus; <span class="cancel">D'X'</span></span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">Contribución a X'</span>
+                      <span class="deriv-eq">El término −D&#770;X' ya está incluido en a₁₁ (que es cero porque μ(S&#770;)=D&#770;).</span>
+                    </div>
+                    <div class="deriv-step deriv-result">
+                      <span class="deriv-label">Contribución a D'</span>
+                      <span class="deriv-eq">
+                        −D'·X&#770; &nbsp;⟹&nbsp; b₁ = <span class="key-term">−X̂</span>
+                      </span>
+                    </div>
+                  </div>
+                  <p>
+                    Interpretación: un pulso positivo de dilución (D' &gt; 0) arrastra una cantidad −X̂·D' de biomasa por hora hacia el efluente. Cuanto mayor la biomasa nominal X̂, más sensible es este balance a cambios en D. El signo negativo es estructural: aumentar D siempre perjudica a X en primer orden.
+                  </p>
+                </article>
+
+                <article class="teaching-card">
+                  <h3>D' en el balance de sustrato: por qué b₂ = Sᵣ − Ŝ</h3>
+                  <p>
+                    En el balance de sustrato, D aparece dos veces: una vez multiplicando Sᵣ (entrada) y otra multiplicando S (salida). Sustituyendo D = D̂ + D' y S = Ŝ + S':
+                  </p>
+                  <div class="deriv-block">
+                    <div class="deriv-step">
+                      <span class="deriv-label">Término D en f₂</span>
+                      <span class="deriv-eq">D(S<sub>r</sub>&minus;S) = (D&#770;+D')(S<sub>r</sub>&minus;S&#770;&minus;S')</span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">Expandir</span>
+                      <span class="deriv-eq">
+                        = <span class="cancel">D&#770;(S<sub>r</sub>&minus;S&#770;)</span> &minus; D&#770;S' + <span class="key-term">(S<sub>r</sub>&minus;S&#770;)D'</span> &minus; <span class="cancel">D'S'</span>
+                      </span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">Cancelar SS</span>
+                      <span class="deriv-eq">El término D&#770;(S<sub>r</sub>&minus;S&#770;) se cancela con &mu;(S&#770;)X&#770;/Y<sub>x/s</sub> (condición SS). D'S' es de orden 2 &rarr; despreciar.</span>
+                    </div>
+                    <div class="deriv-step deriv-result">
+                      <span class="deriv-label">Contribución a D'</span>
+                      <span class="deriv-eq">
+                        +(S<sub>r</sub>&minus;S&#770;)·D' &nbsp;⟹&nbsp; b₂ = <span class="key-term">Sᵣ − Ŝ</span>
+                      </span>
+                    </div>
+                  </div>
+                  <p>
+                    Interpretación: cuando Sᵣ &gt; Ŝ (la alimentación es más rica que el sustrato en el reactor, que es siempre el caso práctico), un aumento de D aporta sustrato neto. El efecto es proporcional a la diferencia de concentraciones Sᵣ − Ŝ: si la alimentación fuera igual al sustrato del reactor (Sᵣ = Ŝ), aumentar D no cambiaría S en primer orden.
+                  </p>
+                </article>
+
+                <!-- ══ 7. Cómo D'=Kc·S' entra en A y forma Acl ══ -->
+                <div class="stability-divider"><span>El lazo cerrado: cómo D' = K<sub>c</sub>·S' modifica la jacobiana</span></div>
+
+                <article class="teaching-card">
+                  <h3>Sustitución de la ley de control en las ecuaciones linealizadas</h3>
+                  <p>
+                    Con el controlador proporcional activo, D'(t) = K<sub>c</sub>·S'(t). Se sustituye directamente en los dos balances linealizados:
+                  </p>
+                  <div class="deriv-block">
+                    <div class="deriv-step deriv-highlight">
+                      <span class="deriv-label">Balance X' (lazo abierto)</span>
+                      <span class="deriv-eq">
+                        <span class="frac frac-inline"><span class="top">dX'</span><span class="bottom">dt</span></span>
+                        = a₁₂·S' + b₁·<strong>D'</strong>
+                      </span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">Sustituir D' = K<sub>c</sub>S'</span>
+                      <span class="deriv-eq">
+                        = a₁₂·S' + b₁·K<sub>c</sub>·S' = (a₁₂ + b₁K<sub>c</sub>)·S'
+                      </span>
+                    </div>
+                    <div class="deriv-step deriv-result">
+                      <span class="deriv-label">Entrada modificada</span>
+                      <span class="deriv-eq">
+                        a<sub>cl,12</sub> = a₁₂ + b₁K<sub>c</sub> =
+                        <span class="key-term">X&#770;&mu;'(S&#770;) &minus; X&#770;K<sub>c</sub></span>
+                        = X&#770;(&mu;'(S&#770;) &minus; K<sub>c</sub>)
+                      </span>
+                    </div>
+                  </div>
+                  <div class="deriv-block" style="margin-top:0.7rem">
+                    <div class="deriv-step deriv-highlight">
+                      <span class="deriv-label">Balance S' (lazo abierto)</span>
+                      <span class="deriv-eq">
+                        <span class="frac frac-inline"><span class="top">dS'</span><span class="bottom">dt</span></span>
+                        = a₂₁·X' + a₂₂·S' + b₂·<strong>D'</strong>
+                      </span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">Sustituir D' = K<sub>c</sub>S'</span>
+                      <span class="deriv-eq">
+                        = a₂₁·X' + a₂₂·S' + b₂·K<sub>c</sub>·S' = a₂₁·X' + (a₂₂ + b₂K<sub>c</sub>)·S'
+                      </span>
+                    </div>
+                    <div class="deriv-step deriv-result">
+                      <span class="deriv-label">Entrada modificada</span>
+                      <span class="deriv-eq">
+                        a<sub>cl,22</sub> = a₂₂ + b₂K<sub>c</sub> =
+                        <span class="key-term">&minus;D&#770; &minus; X&#770;&mu;'(S&#770;)/Y<sub>x/s</sub> + (S<sub>r</sub>&minus;S&#770;)K<sub>c</sub></span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="concept-box" style="margin-top:0.9rem">
+                    <strong>Qué cambia y qué no cambia:</strong><br>
+                    a<sub>cl,11</sub> = a₁₁ = 0 &nbsp;(sin cambio: la biomasa no se realimenta directamente)<br>
+                    a<sub>cl,21</sub> = a₂₁ = −D̂/Yₓₛ &nbsp;(sin cambio: el sustrato responde igual a X')<br>
+                    <strong>a<sub>cl,12</sub> = a₁₂ + b₁K<sub>c</sub></strong> &nbsp;(modificado: el controlador amplifica o reduce cómo X' responde a S')<br>
+                    <strong>a<sub>cl,22</sub> = a₂₂ + b₂K<sub>c</sub></strong> &nbsp;(modificado: el controlador cambia la autocorrección del sustrato)
+                  </div>
+                  <p>
+                    La razón por la que <em>solo</em> cambian las entradas de la columna de S' es que K = [0, K<sub>c</sub>]: el controlador solo realimenta S', no X'. Si se añadiera realimentación de biomasa, también cambiarían a<sub>cl,11</sub> y a<sub>cl,21</sub>.
+                  </p>
+                </article>
+
+                <!-- ══ 8. Acl explícita ══ -->
+                <article class="teaching-card">
+                  <h3>A<sub>cl</sub> = A + B·K: la matriz completa de lazo cerrado</h3>
+                  <p>
+                    Reuniendo todo, la matriz de lazo cerrado tiene la misma estructura que A pero con dos entradas modificadas:
+                  </p>
+                  <div class="rk-block">
+                    <div style="font-weight:700; margin-bottom:0.4rem">A<sub>cl</sub> = A + B·K, con K = [0, K<sub>c</sub>]</div>
+                    <div>A<sub>cl</sub> = ⎡ 0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; X̂(μ'(Ŝ) − K<sub>c</sub>) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⎤</div>
+                    <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⎣ −D̂/Yₓₛ &nbsp;&nbsp;&nbsp;&nbsp; −D̂ − X̂μ'(Ŝ)/Yₓₛ + (Sᵣ−Ŝ)K<sub>c</sub> ⎦</div>
+                    <div style="margin-top:0.6rem; opacity:0.75; font-size:0.88em">
+                      El producto matricial B·K = ⎡−X̂⎤·[0, K<sub>c</sub>] = ⎡0, −X̂K<sub>c</sub>⎤
+                      <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⎣Sᵣ−Ŝ⎦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⎣0, (Sᵣ−Ŝ)K<sub>c</sub>⎦
+                    </div>
+                  </div>
+                  <p>
+                    Con K<sub>c</sub> &lt; 0 (necesario para estabilizar SS₂ de Haldane):
                   </p>
                   <div class="balance-table">
                     <div class="balance-row">
-                      <span class="balance-mode">Monod</span>
-                      <span class="balance-eq">
-                        &mu;'(S) = <span class="frac frac-inline"><span class="top">&mu;<sub>max</sub>K<sub>s</sub></span><span class="bottom">(K<sub>s</sub>+S)²</span></span>
+                      <span class="balance-mode">a<sub>cl,12</sub></span>
+                      <span class="balance-eq">X̂(μ'(Ŝ) − K<sub>c</sub>)</span>
+                      <span class="balance-note">
+                        En SS₂ de Haldane, μ'(Ŝ) &lt; 0. Restar K<sub>c</sub> &lt; 0 equivale a sumar |K<sub>c</sub>|, haciendo a<sub>cl,12</sub> menos negativo o incluso positivo. Eso cambia cómo X' responde a S'.
                       </span>
-                      <span class="balance-note">Siempre positiva. El único estado estacionario no trivial es siempre estable en lazo abierto.</span>
                     </div>
                     <div class="balance-row">
-                      <span class="balance-mode">Haldane</span>
-                      <span class="balance-eq">
-                        &mu;'(S) = &mu;<sub>max</sub><span class="frac frac-inline"><span class="top">K<sub>s</sub> − S²/K<sub>i</sub></span><span class="bottom">(K<sub>s</sub> + S + S²/K<sub>i</sub>)²</span></span>
-                      </span>
+                      <span class="balance-mode">a<sub>cl,22</sub></span>
+                      <span class="balance-eq">a₂₂ + (Sᵣ−Ŝ)K<sub>c</sub></span>
                       <span class="balance-note">
-                        Positiva si S &lt; √(K<sub>s</sub>·K<sub>i</sub>) (rama ascendente → estable),
-                        negativa si S &gt; √(K<sub>s</sub>·K<sub>i</sub>) (rama descendente → <strong>inestable</strong>).
+                        a₂₂ era positivo en el estado inestable. El término (Sᵣ−Ŝ)K<sub>c</sub> es negativo cuando K<sub>c</sub> &lt; 0 y Sᵣ &gt; Ŝ. Si |K<sub>c</sub>| es suficientemente grande, a<sub>cl,22</sub> se vuelve negativo, haciendo tr(A<sub>cl</sub>) &lt; 0.
+                      </span>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- ══ 9. Condición de estabilidad ══ -->
+                <div class="stability-divider"><span>Condición de estabilidad y eigenvalores</span></div>
+
+                <article class="teaching-card">
+                  <h3>Condición de estabilidad: cuándo ambos eigenvalores son negativos</h3>
+                  <p>
+                    Para que A<sub>cl</sub> sea estable se necesitan tr(A<sub>cl</sub>) &lt; 0 y det(A<sub>cl</sub>) &gt; 0. Con a<sub>cl,11</sub> = 0 y a<sub>cl,21</sub> = −D̂/Yₓₛ:
+                  </p>
+                  <div class="deriv-block">
+                    <div class="deriv-step">
+                      <span class="deriv-label">tr(A<sub>cl</sub>)</span>
+                      <span class="deriv-eq">
+                        a<sub>cl,11</sub> + a<sub>cl,22</sub> = 0 + a₂₂ + (S<sub>r</sub>&minus;S&#770;)K<sub>c</sub> &lt; 0<br>
+                        ⟹ K<sub>c</sub> &lt;
+                        <span class="frac frac-inline"><span class="top">&minus;a₂₂</span><span class="bottom">S<sub>r</sub>&minus;S&#770;</span></span>
+                        =
+                        <span class="frac frac-inline"><span class="top">D&#770; + X&#770;&mu;'(S&#770;)/Y<sub>x/s</sub></span><span class="bottom">S<sub>r</sub>&minus;S&#770;</span></span>
+                      </span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">det(A<sub>cl</sub>)</span>
+                      <span class="deriv-eq">
+                        a<sub>cl,11</sub>·a<sub>cl,22</sub> &minus; a<sub>cl,12</sub>·a<sub>cl,21</sub>
+                        = 0 &minus; X&#770;(&mu;'(S&#770;)&minus;K<sub>c</sub>)·(&minus;D&#770;/Y<sub>x/s</sub>)
+                        = <span class="frac frac-inline"><span class="top">X&#770;D&#770;</span><span class="bottom">Y<sub>x/s</sub></span></span>(&mu;'(S&#770;)&minus;K<sub>c</sub>) &gt; 0
+                      </span>
+                    </div>
+                    <div class="deriv-step">
+                      <span class="deriv-label">Despejar K<sub>c</sub></span>
+                      <span class="deriv-eq">
+                        Como X&#770;D&#770;/Y<sub>x/s</sub> &gt; 0 siempre:
+                        &mu;'(S&#770;) &minus; K<sub>c</sub> &gt; 0
+                        ⟹ K<sub>c</sub> &lt; &mu;'(S&#770;)
+                      </span>
+                    </div>
+                    <div class="deriv-step deriv-result">
+                      <span class="deriv-label">Condición crítica</span>
+                      <span class="deriv-eq">
+                        K<sub>c</sub> &lt; &mu;'(S&#770;)
+                        &nbsp;&nbsp;[condición del determinante, más restrictiva en SS₂ de Haldane]
                       </span>
                     </div>
                   </div>
                   <p>
-                    Cuando μ'(Ŝ) &lt; 0, el coeficiente a₂₂ = −D̂ − (X̂/Yₓ/ₛ)·μ'(Ŝ) puede volverse positivo, haciendo que el eigenvalor correspondiente sea positivo y el punto sea inestable. Es exactamente lo que ocurre con el estado SS₂ de la cinética de Haldane.
+                    En SS₂ de Haldane, μ'(Ŝ) &lt; 0, de modo que K<sub>c</sub> debe ser negativo y estar por debajo de ese umbral. La condición de la traza da un umbral menos negativo, por lo que es la condición del determinante la que fija el margen real de estabilidad.
                   </p>
+                  <div class="concept-box">
+                    <strong>Ecuación característica de A<sub>cl</sub>:</strong><br>
+                    λ² − tr(A<sub>cl</sub>)·λ + det(A<sub>cl</sub>) = 0<br><br>
+                    Si discriminante Δ = tr² − 4·det &gt; 0 → dos eigenvalores reales (nodo).<br>
+                    Si Δ &lt; 0 → eigenvalores complejos conjugados (foco); la parte real es tr/2 &lt; 0 (estable).<br>
+                    Si Δ = 0 → nodo degenerado (caso límite).
+                  </div>
                 </article>
 
+                <!-- ══ 10. Eigenvectores ══ -->
                 <article class="teaching-card">
-                  <h3>Eigenvalores en lazo abierto: ¿el sistema cae o se recupera solo?</h3>
+                  <h3>Eigenvectores: las direcciones en que el sistema se acerca al estado estacionario</h3>
                   <p>
-                    Para el sistema sin control (D' = 0), los eigenvalores de <strong>A</strong> determinan el comportamiento local:
+                    Para cada eigenvalor λᵢ, el eigenvector vᵢ satisface (A<sub>cl</sub> − λᵢI)vᵢ = 0. Con a<sub>cl,11</sub> = 0, la primera fila da:
                   </p>
                   <div class="textbook-equation textbook-equation-compact">
-                    &lambda;<sup>2</sup> &minus; tr(<strong>A</strong>)&lambda; + det(<strong>A</strong>) = 0
-                  </div>
-                  <div class="concept-box">
-                    <strong>Condición de estabilidad en lazo abierto:</strong><br>
-                    tr(<strong>A</strong>) = a₁₁ + a₂₂ &lt; 0 <em>y</em> det(<strong>A</strong>) = a₁₁a₂₂ − a₁₂a₂₁ &gt; 0<br><br>
-                    Si <em>alguna</em> de estas condiciones falla, al menos un eigenvalor tiene parte real positiva y el punto es inestable: cualquier perturbación pequeña se amplifica y el sistema se aleja del estado estacionario.
-                  </div>
-                  <p>
-                    Para el quimiostato con Monod, tr(A) &lt; 0 y det(A) &gt; 0 siempre, por lo que el estado estacionario no trivial es siempre un nodo estable. Para el estado SS₂ de Haldane, a₂₂ &gt; 0 y domina, haciendo tr(A) &gt; 0 y generando un eigenvalor positivo: el sistema es un punto de silla inestable.
-                  </p>
-                </article>
-
-                <article class="teaching-card">
-                  <h3>Lazo cerrado: A<sub>cl</sub> = A + B·K</h3>
-                  <p>
-                    Al conectar el controlador proporcional D'(t) = K<sub>c</sub>·S'(t), se puede escribir D' = K·[X', S']ᵀ con K = [0, K<sub>c</sub>]. Sustituyendo en el sistema linealizado:
-                  </p>
-                  <div class="textbook-equation">
-                    <span class="frac"><span class="top">d</span><span class="bottom">dt</span></span>[X', S']<sup>T</sup>
-                    = (A + B·K)[X', S']<sup>T</sup>
-                    = <strong>A</strong><sub>cl</sub>[X', S']<sup>T</sup>
+                    (0 − λᵢ)v<sub>X</sub> + a<sub>cl,12</sub>·v<sub>S</sub> = 0
+                    &nbsp;&nbsp;⟹&nbsp;&nbsp;
+                    <span class="frac"><span class="top">v<sub>S</sub></span><span class="bottom">v<sub>X</sub></span></span>
+                    =
+                    <span class="frac"><span class="top">λᵢ</span><span class="bottom">a<sub>cl,12</sub></span></span>
                   </div>
                   <p>
-                    La multiplicación B·K modifica las columnas de A según:
-                  </p>
-                  <div class="rk-block">
-                    <div>A<sub>cl,12</sub> = a₁₂ + b₁·K<sub>c</sub> = X̂·μ'(Ŝ) + (−X̂)·K<sub>c</sub> = X̂(μ'(Ŝ) − K<sub>c</sub>)</div>
-                    <div>A<sub>cl,22</sub> = a₂₂ + b₂·K<sub>c</sub> = a₂₂ + (S<sub>r</sub>−Ŝ)·K<sub>c</sub></div>
-                    <div>A<sub>cl,11</sub> = a₁₁ = 0&nbsp;&nbsp;(sin cambio)</div>
-                    <div>A<sub>cl,21</sub> = a₂₁ = −D̂/Yₓ/ₛ&nbsp;&nbsp;(sin cambio)</div>
-                  </div>
-                  <div class="concept-box">
-                    <strong>Intuición:</strong> el controlador no cambia cómo la biomasa reacciona a sí misma (a₁₁ = 0 siempre), ni cómo el sustrato responde a cambios de biomasa (a₂₁). Solo modifica cómo la biomasa responde a desviaciones de sustrato (a₁₂) y cómo el sustrato se autocorrige (a₂₂). Esas son exactamente las dos entradas donde actúa D.
-                  </div>
-                </article>
-
-                <article class="teaching-card">
-                  <h3>Condición de estabilidad en lazo cerrado: el valor crítico de K<sub>c</sub></h3>
-                  <p>
-                    Para que A<sub>cl</sub> sea estable se necesitan las mismas condiciones que en lazo abierto, pero ahora aplicadas a la matriz de lazo cerrado:
+                    Fijando v<sub>X</sub> = 1, el eigenvector es vᵢ = [1, λᵢ/a<sub>cl,12</sub>]ᵀ. El cociente λ/a<sub>cl,12</sub> indica cuánto varía S' por cada unidad de X': determina la <em>pendiente de convergencia</em> en el plano de fases (X', S').
                   </p>
                   <div class="balance-table">
                     <div class="balance-row">
-                      <span class="balance-mode">Traza</span>
-                      <span class="balance-eq">tr(A<sub>cl</sub>) = a₂₂ + (S<sub>r</sub>−Ŝ)K<sub>c</sub> &lt; 0</span>
-                      <span class="balance-note">
-                        Despejando: K<sub>c</sub> &lt; −a₂₂ / (S<sub>r</sub>−Ŝ).
-                        Si a₂₂ &gt; 0 (estado inestable), el lado derecho es negativo, confirmando que K<sub>c</sub> debe ser negativo.
-                      </span>
+                      <span class="balance-mode">Modo lento (|λ| pequeño)</span>
+                      <span class="balance-eq">τ = 1/|λ₁|</span>
+                      <span class="balance-note">Domina a tiempos largos. La componente de S' en este eigenvector indica cuánto varía el sustrato cuando la biomasa se desvía por unidad.</span>
                     </div>
                     <div class="balance-row">
-                      <span class="balance-mode">Determinante</span>
-                      <span class="balance-eq">det(A<sub>cl</sub>) = −a₁₂ − b₁K<sub>c</sub> &gt; 0</span>
-                      <span class="balance-note">
-                        Despejando: K<sub>c</sub> &lt; −a₁₂ / b₁ = μ'(Ŝ).
-                        Como b₁ = −X̂ &lt; 0, la desigualdad se invierte: det &gt; 0 ⟺ K<sub>c</sub> &lt; μ'(Ŝ) (que es negativo en SS₂).
-                      </span>
+                      <span class="balance-mode">Modo rápido (|λ| grande)</span>
+                      <span class="balance-eq">τ = 1/|λ₂|</span>
+                      <span class="balance-note">Se amortigua antes. En lazo cerrado, este modo corresponde al reequilibrio del sustrato activado por la acción del controlador.</span>
                     </div>
                   </div>
                   <p>
-                    La condición más restrictiva es la que resulta del determinante. El valor crítico K<sub>c,crítico</sub> = μ'(Ŝ) es un umbral que depende solo de la cinética y el punto de operación, no de K<sub>c</sub> mismo ni del rendimiento. Para el ejemplo del libro con cinética de Haldane en SS₂, μ'(Ŝ₂) ≈ −0.00883, y la condición es K<sub>c</sub> &lt; −0.00884.
+                    La solución general al sistema linealizado es una combinación lineal de ambos modos:
                   </p>
-                </article>
-
-                <article class="teaching-card">
-                  <h3>Eigenvectores: los modos dinámicos del sistema</h3>
-                  <p>
-                    Cada eigenvalor λᵢ tiene asociado un eigenvector vᵢ que describe la <em>dirección modal</em> en el plano (X', S'): si el sistema parte exactamente sobre vᵢ, evolucionará a lo largo de esa dirección, acercándose (λᵢ &lt; 0) o alejándose (λᵢ &gt; 0) del estado estacionario con constante de tiempo τᵢ = 1/|λᵢ|.
-                  </p>
-                  <p>
-                    En la práctica, las condiciones iniciales no coinciden exactamente con ningún eigenvector; el sistema evoluciona como combinación lineal de ambos modos. El modo con |λ| más pequeño domina a tiempos largos (modo lento) y determina cuánto tiempo tarda en alcanzarse el estado estacionario.
-                  </p>
-                  <div class="concept-box">
-                    <strong>Para el ejemplo canónico del libro (Haldane, SS₂, K<sub>c</sub> = −0.02):</strong><br>
-                    λ₁ ≈ −0.50 h⁻¹ (modo lento, τ = 2.0 h) → v₁ = [1, −1.17]ᵀ: exceso de biomasa acompañado de caída de sustrato.<br>
-                    λ₂ ≈ −0.85 h⁻¹ (modo rápido, τ = 1.2 h) → v₂ = [1, −2]ᵀ: el sustrato varía el doble que la biomasa (modo activado por el control).<br><br>
-                    El modo rápido no existía en lazo abierto: es introducido por la acción del controlador, que reequilibra S con una escala de tiempo de ~1.2 h.
+                  <div class="textbook-equation textbook-equation-compact">
+                    [X'(t), S'(t)]<sup>T</sup> = c₁·e<sup>λ₁t</sup>·v₁ + c₂·e<sup>λ₂t</sup>·v₂
                   </div>
+                  <p>
+                    Los coeficientes c₁ y c₂ se determinan por las condiciones iniciales [X'(0), S'(0)]. Si ambos λ son negativos, ambos términos decaen con el tiempo y el sistema converge a (X̂, Ŝ).
+                  </p>
                 </article>
 
               </section><!-- /teaching-panel -->

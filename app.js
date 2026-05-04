@@ -252,7 +252,7 @@ function updateConditionalControls() {
   const controlActive = controlAvailable && controlMode !== "off";
 
   if (dilutionLabel) {
-    dilutionLabel.innerHTML = controlActive ? "D&#770; (h<sup>-1</sup>)" : "D (h<sup>-1</sup>)";
+    dilutionLabel.innerHTML = controlActive ? "D<sub>0</sub> (h<sup>-1</sup>)" : "D (h<sup>-1</sup>)";
   }
 
   document.querySelectorAll(".parameter-conditional").forEach((node) => {
@@ -306,7 +306,7 @@ function updateConditionalControls() {
   if (controlPlotDescription) {
     const controlMeta = controlModeMeta(controlMode);
     controlPlotDescription.textContent =
-      `Ley activa: ${controlMeta.label}. D(t) = D̂ + acción correctiva, con E(t)=S(t)−Ŝ, saturada entre Dₘᴵₙ y Dₘᵃˣ.`;
+      `Ley activa: ${controlMeta.label}. La simulacion arranca en D0 y luego D(t) evoluciona con E(t)=S(t)-Sset, saturada entre Dmin y Dmax.`;
   }
 
   updateControlText(model, cultureMode);
@@ -428,7 +428,7 @@ function updateInsight(summary, params) {
     if (isIntegralOnly) {
       message = `Advertencia: el control integral aislado no puede estabilizar el estado estacionario inestable de Haldane. Se requiere al menos una acción proporcional (PI o PID).`;
     } else {
-      message = `El lazo cerrado usa ${controlMeta.label} sobre D(t). D̂=${fmt(params.D, 3, actuator.unit)} es el punto nominal; el controlador actúa desde t=0 y D final=${fmt(summary.final_actuator, 3, actuator.unit)}.`;
+      message = `El lazo cerrado usa ${controlMeta.label} sobre D(t). La simulacion parte de D0=${fmt(params.D, 3, actuator.unit)} y termina en D=${fmt(summary.final_actuator, 3, actuator.unit)}.`;
     }
   } else if (culture_mode === "continuous") {
     if (params.D >= mu_max * 0.9) {
@@ -943,6 +943,7 @@ function computeStabilityAnalysis(params) {
 
   const { mu_max, Ks, Ki, Yxs, D, S_r } = params;
   const dHat = D;
+  const proportionalClosedLoop = params.control_mode === "proportional";
 
   // Steady-state substrate from μ(Ŝ) = D̂
   // For Monod: Ŝ = Ks * D / (mu_max - D)
@@ -1011,46 +1012,48 @@ function computeStabilityAnalysis(params) {
     const controlActive = controlIsActive();
     const kc = params.control_kc;
 
-    // Closed-loop A_cl = A + B*K, K = [0, Kc]
-    const acl11 = a11;
-    const acl12 = a12 + b1 * kc;
-    const acl21 = a21;
-    const acl22 = a22 + b2 * kc;
-
-    const trAcl  = acl11 + acl22;
-    const detAcl = acl11 * acl22 - acl12 * acl21;
-    const discAcl = trAcl * trAcl - 4 * detAcl;
-    let eigAcl;
-    if (discAcl >= 0) {
-      eigAcl = [(trAcl - Math.sqrt(discAcl)) / 2, (trAcl + Math.sqrt(discAcl)) / 2].sort((a, b) => a - b);
-    } else {
-      const re = trAcl / 2;
-      const im = Math.sqrt(-discAcl) / 2;
-      eigAcl = [{ re, im: -im }, { re, im }];
-    }
-    const clStable = trAcl < 0 && detAcl > 0;
-
-    // Stability threshold: Kc must satisfy tr(Acl)<0 AND det(Acl)>0
-    // tr: a22 + b2*Kc < 0  →  Kc < -a22/b2
-    // det: -(a12 + b1*Kc) > 0  →  Kc < -a12/b1 = mu'(Shat)
-    const kcCritTr  = (b2 !== 0) ? (-a22 / b2) : null;
-    const kcCritDet = (b1 !== 0) ? (-a12 / b1) : null;
-    const kcCrit = (kcCritTr !== null && kcCritDet !== null)
-      ? Math.min(kcCritTr, kcCritDet)
-      : (kcCritDet ?? kcCritTr);
-
-    // Eigenvectors for closed-loop (if real eigenvalues)
+    let acl11 = null, acl12 = null, acl21 = null, acl22 = null;
+    let trAcl = null, detAcl = null, discAcl = null, eigAcl = null, clStable = null;
+    let kcCritTr = null, kcCritDet = null, kcCrit = null;
     let ev1 = null, ev2 = null;
-    if (controlActive && discAcl >= 0) {
-      const lambda1 = eigAcl[0];
-      const lambda2 = eigAcl[1];
-      // (Acl - λI)v = 0 → from row 1: acl11*v1 + acl12*v2 = λ*v1
-      // → (acl11 - λ)*v1 + acl12*v2 = 0 → v2/v1 = -(acl11-λ)/acl12
-      if (Math.abs(acl12) > 1e-12) {
-        const r1 = -(acl11 - lambda1) / acl12;
-        const r2 = -(acl11 - lambda2) / acl12;
-        ev1 = { x: 1, s: r1 };
-        ev2 = { x: 1, s: r2 };
+
+    if (controlActive && proportionalClosedLoop) {
+      // Closed-loop A_cl = A + B*K, K = [0, Kc]
+      acl11 = a11;
+      acl12 = a12 + b1 * kc;
+      acl21 = a21;
+      acl22 = a22 + b2 * kc;
+
+      trAcl  = acl11 + acl22;
+      detAcl = acl11 * acl22 - acl12 * acl21;
+      discAcl = trAcl * trAcl - 4 * detAcl;
+      if (discAcl >= 0) {
+        eigAcl = [(trAcl - Math.sqrt(discAcl)) / 2, (trAcl + Math.sqrt(discAcl)) / 2].sort((a, b) => a - b);
+      } else {
+        const re = trAcl / 2;
+        const im = Math.sqrt(-discAcl) / 2;
+        eigAcl = [{ re, im: -im }, { re, im }];
+      }
+      clStable = trAcl < 0 && detAcl > 0;
+
+      // Stability threshold: Kc must satisfy tr(Acl)<0 AND det(Acl)>0
+      // tr: a22 + b2*Kc < 0  →  Kc < -a22/b2
+      // det: -(a12 + b1*Kc) > 0  →  Kc < -a12/b1 = mu'(Shat)
+      kcCritTr  = (b2 !== 0) ? (-a22 / b2) : null;
+      kcCritDet = (b1 !== 0) ? (-a12 / b1) : null;
+      kcCrit = (kcCritTr !== null && kcCritDet !== null)
+        ? Math.min(kcCritTr, kcCritDet)
+        : (kcCritDet ?? kcCritTr);
+
+      if (discAcl >= 0) {
+        const lambda1 = eigAcl[0];
+        const lambda2 = eigAcl[1];
+        if (Math.abs(acl12) > 1e-12) {
+          const r1 = -(acl11 - lambda1) / acl12;
+          const r2 = -(acl11 - lambda2) / acl12;
+          ev1 = { x: 1, s: r1 };
+          ev2 = { x: 1, s: r2 };
+        }
       }
     }
 
@@ -1062,7 +1065,7 @@ function computeStabilityAnalysis(params) {
       trAcl, detAcl, eigAcl, clStable,
       kcCrit, kcCritTr, kcCritDet,
       ev1, ev2,
-      controlActive, kc,
+      controlActive, proportionalClosedLoop, kc,
     };
   }).filter(Boolean);
 }
@@ -1103,15 +1106,10 @@ function renderStabilityLive(params) {
       : `<div class="stability-verdict unstable">&#9888; Lazo abierto: inestable — tr(A) = ${r.trA.toFixed(4)} &gt; 0 o det(A) = ${r.detA.toFixed(4)} ≤ 0</div>`;
 
     let clSection = "";
-    if (r.controlActive) {
+    if (r.controlActive && r.proportionalClosedLoop) {
       const clStatus = r.clStable
         ? `<div class="stability-verdict stable">&#10003; Lazo cerrado: estable con K<sub>c</sub> = ${r.kc.toFixed(4)}</div>`
         : `<div class="stability-verdict unstable">&#9888; Lazo cerrado: inestable con K<sub>c</sub> = ${r.kc.toFixed(4)} — se requiere K<sub>c</sub> &lt; ${r.kcCrit !== null ? r.kcCrit.toFixed(5) : "?"}</div>`;
-
-      const eigAclStrs = r.eigAcl.map((e, i) => {
-        const tau = fmtEigTau(e);
-        return `λ${i + 1} = ${fmtEig(e)}&nbsp;&nbsp;(${tau})`;
-      });
 
       let evSection = "";
       if (r.ev1 && r.ev2) {
@@ -1158,6 +1156,10 @@ function renderStabilityLive(params) {
           </div>
           ${clStatus}
         </div>`;
+    } else if (r.controlActive) {
+      clSection = `<p class="stability-no-control" style="margin-top:0.8rem">
+        El análisis de lazo cerrado mostrado aquí corresponde al caso proporcional del capítulo 4. Con ${controlModeMeta(params.control_mode).label}, esta tarjeta conserva el análisis de lazo abierto.
+      </p>`;
     } else {
       clSection = `<p class="stability-no-control" style="margin-top:0.8rem">
         Activa el control proporcional para ver el análisis de lazo cerrado y el valor crítico de K<sub>c</sub>.
