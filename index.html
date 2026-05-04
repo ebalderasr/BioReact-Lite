@@ -207,31 +207,31 @@
             </label>
             <label class="control">
               <span>&mu;<sub>max</sub> (h<sup>-1</sup>)</span>
-              <input id="mu_max" class="number-control" type="number" min="0.05" max="1.8" step="0.01" value="1">
+              <input id="mu_max" class="number-control" type="number" min="0" step="0.01" value="1">
             </label>
             <label class="control">
               <span>K<sub>s</sub> (g/L)</span>
-              <input id="Ks" class="number-control" type="number" min="0.01" max="8" step="0.01" value="1">
+              <input id="Ks" class="number-control" type="number" min="0" step="0.01" value="1">
             </label>
             <label class="control parameter-conditional" data-models="haldane">
               <span>K<sub>i</sub> (g/L)</span>
-              <input id="Ki" class="number-control" type="number" min="0.1" max="120" step="0.1" value="25">
+              <input id="Ki" class="number-control" type="number" min="0" step="0.1" value="25">
             </label>
             <label class="control parameter-conditional" data-models="product_competitive,product_noncompetitive">
               <span>K<sub>ip</sub> (g/L)</span>
-              <input id="Kip" class="number-control" type="number" min="0.1" max="80" step="0.1" value="12">
+              <input id="Kip" class="number-control" type="number" min="0" step="0.1" value="12">
             </label>
             <label class="control parameter-conditional" data-models="product_linear,product_exponential">
               <span>k<sub>p</sub> (L/g)</span>
-              <input id="kp" class="number-control" type="number" min="0.001" max="1" step="0.001" value="0.08">
+              <input id="kp" class="number-control" type="number" min="0" step="0.001" value="0.08">
             </label>
             <label class="control">
               <span>Y<sub>x/s</sub> (g/g)</span>
-              <input id="Yxs" class="number-control" type="number" min="0.05" max="0.95" step="0.01" value="0.5">
+              <input id="Yxs" class="number-control" type="number" min="0.001" step="0.01" value="0.5">
             </label>
             <label class="control parameter-conditional" data-models="monod_cell_death">
               <span>k<sub>d</sub> (h<sup>-1</sup>)</span>
-              <input id="kd" class="number-control" type="number" min="0" max="0.4" step="0.005" value="0.02">
+              <input id="kd" class="number-control" type="number" min="0" step="0.005" value="0.02">
             </label>
             <label class="control">
               <span>Modelo de q<sub>p</sub></span>
@@ -243,11 +243,11 @@
             </label>
             <label class="control parameter-conditional" data-models="product_mode_growth_associated">
               <span>&alpha; (g<sub>P</sub>/g<sub>X</sub>)</span>
-              <input id="alpha" class="number-control" type="number" min="0" max="2" step="0.01" value="0.35">
+              <input id="alpha" class="number-control" type="number" min="0" step="0.01" value="0.35">
             </label>
             <label class="control parameter-conditional" data-models="product_mode_nongrowth_associated">
               <span>&beta; (g<sub>P</sub>/g<sub>X</sub>/h)</span>
-              <input id="beta" class="number-control" type="number" min="0" max="1" step="0.001" value="0.04">
+              <input id="beta" class="number-control" type="number" min="0" step="0.001" value="0.04">
             </label>
           </div>
         </section>
@@ -268,11 +268,11 @@
             </label>
             <label class="control">
               <span id="working-volume-label">Volumen de trabajo V<sub>0</sub> (L)</span>
-              <input id="V_working" class="number-control" type="number" min="0.5" max="20" step="0.1" value="2">
+              <input id="V_working" class="number-control" type="number" min="0.001" step="0.1" value="2">
             </label>
             <label class="control parameter-conditional" data-culture="fedbatch">
               <span>F (L/h)</span>
-              <input id="F" class="number-control" type="number" min="0" max="2" step="0.01" value="0.1">
+              <input id="F" class="number-control" type="number" min="0" step="0.01" value="0.1">
             </label>
             <label class="control parameter-conditional" data-culture="fedbatch">
               <span>Límite de volumen</span>
@@ -283,15 +283,15 @@
             </label>
             <label class="control parameter-conditional" data-culture="fedbatch" data-models="vmax_limited">
               <span>Capacidad máxima del reactor V<sub>max</sub> (L)</span>
-              <input id="V_max" class="number-control" type="number" min="0.5" max="40" step="0.1" value="10">
+              <input id="V_max" class="number-control" type="number" min="0.001" step="0.1" value="10">
             </label>
             <label class="control parameter-conditional" data-culture="fedbatch,continuous">
               <span id="sr-parameter-label">S<sub>r</sub> (sustrato en la alimentación, g/L)</span>
-              <input id="S_r" class="number-control" type="number" min="0" max="450" step="1" value="100">
+              <input id="S_r" class="number-control" type="number" min="0" step="1" value="100">
             </label>
             <label class="control parameter-conditional" data-culture="continuous">
               <span id="d-parameter-label">D (h<sup>-1</sup>)</span>
-              <input id="D" class="number-control" type="number" min="0" max="1.5" step="0.01" value="0.5">
+              <input id="D" class="number-control" type="number" min="0" step="0.01" value="0.5">
             </label>
           </div>
         </section>
@@ -304,23 +304,23 @@
           <div class="control-list">
             <label class="control">
               <span>X<sub>0</sub> (g/L)</span>
-              <input id="X0" class="number-control" type="number" min="0" max="4" step="0.01" value="0.2">
+              <input id="X0" class="number-control" type="number" min="0" step="0.01" value="0.2">
             </label>
             <label class="control">
               <span>S<sub>0</sub> (g/L)</span>
-              <input id="S0" class="number-control" type="number" min="0" max="500" step="0.1" value="10">
+              <input id="S0" class="number-control" type="number" min="0" step="0.1" value="10">
             </label>
             <label class="control">
               <span>P<sub>0</sub> (g/L)</span>
-              <input id="P0" class="number-control" type="number" min="0" max="40" step="0.1" value="0">
+              <input id="P0" class="number-control" type="number" min="0" step="0.1" value="0">
             </label>
             <label class="control">
               <span>&Delta;t (h)</span>
-              <input id="dt" class="number-control" type="number" min="0.001" max="0.5" step="0.01" value="0.05">
+              <input id="dt" class="number-control" type="number" min="0.0001" step="0.01" value="0.05">
             </label>
             <label class="control">
               <span>Tiempo final (h)</span>
-              <input id="t_final" class="number-control" type="number" min="0.1" max="72" step="1" value="24">
+              <input id="t_final" class="number-control" type="number" min="0.001" max="240" step="1" value="24">
             </label>
           </div>
         </section>
@@ -360,7 +360,7 @@
             </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
               <span id="control-setpoint-label">S<sub>set</sub> (g/L)</span>
-              <input id="control_setpoint" class="number-control" type="number" min="0" max="100" step="0.1" value="5">
+              <input id="control_setpoint" class="number-control" type="number" min="0" step="0.1" value="5">
             </label>
             <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
               <span id="control-kc-label">K<sub>c</sub> (h<sup>-1</sup> / (g/L))</span>
