@@ -733,6 +733,61 @@ function renderRatePlot(series) {
   }, PLOT_CONFIG);
 }
 
+// ── Chart 3 — Phase portrait X vs S ──────────────────────────────────────────
+function renderPhasePlot(series) {
+  const xRange = computeAxisRange(series.X, { includeZero: true, minPad: 0.1 });
+  const sRange = computeAxisRange(series.S, { includeZero: true, minPad: 0.1 });
+
+  Plotly.newPlot("phase-plot", [
+    {
+      x: series.X, y: series.S,
+      name: "Trayectoria",
+      type: "scatter",
+      mode: "lines",
+      line: { color: C.substrate, width: 2.8 },
+    },
+    {
+      x: [series.X[0]], y: [series.S[0]],
+      name: "Inicio",
+      type: "scatter",
+      mode: "markers",
+      marker: {
+        color: C.biomass,
+        size: 10,
+        line: { color: "#ffffff", width: 1.5 },
+      },
+    },
+    {
+      x: [series.X[series.X.length - 1]], y: [series.S[series.S.length - 1]],
+      name: "Final",
+      type: "scatter",
+      mode: "markers",
+      marker: {
+        color: C.kinetics,
+        size: 10,
+        symbol: "diamond",
+        line: { color: "#ffffff", width: 1.5 },
+      },
+    },
+  ], {
+    ...basePlotLayout(),
+    xaxis: {
+      title: "Biomasa X (g L<sup>−1</sup>)",
+      gridcolor: "rgba(31,42,31,0.08)",
+      linecolor: "rgba(31,42,31,0.15)",
+      automargin: true,
+      range: xRange,
+    },
+    yaxis: {
+      title: "Sustrato S (g L<sup>−1</sup>)",
+      gridcolor: "rgba(31,42,31,0.08)",
+      linecolor: "rgba(31,42,31,0.15)",
+      automargin: true,
+      range: sRange,
+    },
+  }, PLOT_CONFIG);
+}
+
 // ── Chart 3 — Volume, flow and dilution ───────────────────────────────────────
 function renderVolumePlot(series) {
   const volumeValues  = Array.isArray(series.V) ? series.V : [];
@@ -818,6 +873,7 @@ async function runSimulation() {
   updateInsight(result.summary, params);
   renderTimeSeries(result.series);
   renderRatePlot(result.series);
+  renderPhasePlot(result.series);
   renderVolumePlot(result.series);
   renderControlPlot(result.series, params);
   renderStabilityLive(params);
