@@ -12,6 +12,10 @@
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
 </head>
 <body>
+
+  <!-- ════════════════════════════════════════════════════════════
+       HEADER — HostCell brand identity, do not modify
+       ════════════════════════════════════════════════════════════ -->
   <header class="hc-header">
     <div class="hc-header-brand">
       <div class="g-logo">
@@ -34,187 +38,136 @@
     </div>
   </header>
 
+  <!-- ════════════════════════════════════════════════════════════
+       PAGE SHELL
+       ════════════════════════════════════════════════════════════ -->
   <div class="page-shell">
-    <header class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Pyodide Browser App</p>
-        <h1>BioReact Lite</h1>
-        <p class="lede">
-          Explora la cinetica de crecimiento microbiano en cultivo batch, fed-batch y continuo
-          directamente en el navegador. Ajusta parametros fisiologicos, sigue biomasa,
-          sustrato, producto y activa un esquema de control para ajustar D(t) en quimiostato.
-        </p>
-      </div>
-      <div class="hero-card">
+    <div class="app-layout">
 
-        <!-- ── Animated bioreactor diagram ── -->
-        <figure class="reactor-figure" aria-label="Diagrama conceptual del modo de cultivo activo">
-          <svg id="reactor-svg" class="reactor-svg mode-batch"
-               viewBox="0 0 260 185" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <clipPath id="rvc">
-                <rect x="71" y="36" width="118" height="124" rx="2"/>
-              </clipPath>
-            </defs>
+      <!-- ══════════════════════════════════════
+           SIDEBAR
+           ══════════════════════════════════════ -->
+      <aside class="sidebar">
 
-            <!-- shadow -->
-            <rect x="71" y="25" width="124" height="141" rx="9" fill="rgba(0,0,0,0.05)"/>
-            <!-- vessel body -->
-            <rect x="68" y="22" width="124" height="140" rx="8"
-                  fill="#f5f8fa" stroke="#8fa0b0" stroke-width="2"/>
-            <!-- top cap -->
-            <rect x="68" y="22" width="124" height="16" rx="8" fill="#dde6ef"/>
-            <!-- sensor ports -->
-            <rect x="95"  y="16" width="5" height="8" rx="1.5" fill="#8fa0b0"/>
-            <rect x="163" y="16" width="5" height="8" rx="1.5" fill="#8fa0b0"/>
+        <!-- ── Top: reactor + mode + primaries ── -->
+        <div class="sidebar-top">
 
-            <!-- liquid (translateY animated per mode) -->
-            <g id="r-liquid" clip-path="url(#rvc)">
-              <g id="r-liq-inner">
-                <rect x="71" y="36" width="118" height="124" fill="#bde2cc"/>
-                <line x1="71" y1="38" x2="189" y2="38"
-                      stroke="rgba(255,255,255,0.55)" stroke-width="2.5"/>
-              </g>
-            </g>
-
-            <!-- cells -->
-            <g clip-path="url(#rvc)">
-              <circle class="r-cell" cx="88"  cy="122" r="3.0" fill="#0d7c66"/>
-              <circle class="r-cell" cx="110" cy="138" r="2.5" fill="#0d7c66"/>
-              <circle class="r-cell" cx="130" cy="120" r="3.0" fill="#0d7c66"/>
-              <circle class="r-cell" cx="152" cy="135" r="2.5" fill="#0d7c66"/>
-              <circle class="r-cell" cx="170" cy="123" r="3.0" fill="#0d7c66"/>
-              <circle class="r-cell" cx="100" cy="150" r="2.0" fill="#0d7c66"/>
-              <circle class="r-cell" cx="155" cy="149" r="2.5" fill="#0d7c66"/>
-              <circle class="r-cell" cx="130" cy="152" r="2.0" fill="#0d7c66"/>
-              <circle class="r-cell" cx="85"  cy="143" r="2.0" fill="#0d7c66"/>
-              <circle class="r-cell" cx="172" cy="144" r="2.0" fill="#0d7c66"/>
-            </g>
-
-            <!-- agitator -->
-            <g clip-path="url(#rvc)">
-              <line x1="130" y1="36" x2="130" y2="148"
-                    stroke="#a0b4c2" stroke-width="2.5"/>
-              <g id="r-impeller">
-                <circle cx="130" cy="118" r="5.2" fill="#f5f8fa" stroke="#8fa0b0" stroke-width="2"/>
-                <line x1="130" y1="118" x2="151" y2="112"
-                      stroke="#8fa0b0" stroke-width="3.2" stroke-linecap="round"/>
-                <line x1="130" y1="118" x2="145" y2="131"
-                      stroke="#8fa0b0" stroke-width="3.2" stroke-linecap="round"/>
-                <line x1="130" y1="118" x2="109" y2="124"
-                      stroke="#8fa0b0" stroke-width="3.2" stroke-linecap="round"/>
-                <line x1="130" y1="118" x2="115" y2="105"
-                      stroke="#8fa0b0" stroke-width="3.2" stroke-linecap="round"/>
-                <circle cx="130" cy="118" r="18" fill="none" stroke="#8fa0b0" stroke-width="1.2" opacity="0.22"/>
-              </g>
-            </g>
-
-            <!-- vessel border (re-drawn on top) -->
-            <rect x="68" y="22" width="124" height="140" rx="8"
-                  fill="none" stroke="#8fa0b0" stroke-width="2"/>
-
-            <!-- ── inlet (fed-batch + continuous) ── -->
-            <g id="r-inlet" class="r-inlet">
-              <line x1="26" y1="54" x2="68" y2="54"
-                    stroke="#4285f4" stroke-width="4.2" stroke-linecap="round"/>
-              <line x1="68" y1="54" x2="88" y2="54"
-                    stroke="#78aefb" stroke-width="3.2" stroke-linecap="round" opacity="0.95"/>
-              <circle cx="38" cy="54" r="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.8"/>
-              <path d="M35,51 L43,54 L35,57 Z" fill="#4285f4"/>
-              <circle class="r-flow-in" cx="44" cy="54" r="2.3" fill="#4285f4"/>
-              <circle class="r-flow-in" cx="58" cy="54" r="1.9" fill="#4285f4"
-                      style="animation-delay:-0.75s"/>
-              <circle class="r-flow-in" cx="75" cy="54" r="1.7" fill="#4285f4"
-                      style="animation-delay:-0.38s"/>
-              <circle class="r-feed-drop" cx="88" cy="58" r="2.4" fill="#bde2cc"/>
-              <circle class="r-feed-drop" cx="88" cy="58" r="2.0" fill="#bde2cc" style="animation-delay:-0.65s"/>
-              <circle class="r-feed-drop" cx="88" cy="58" r="1.8" fill="#bde2cc" style="animation-delay:-1.1s"/>
-              <text class="r-port-label" x="26" y="43">F</text>
-            </g>
-
-            <!-- ── outlet (continuous only) ── -->
-            <g id="r-outlet" class="r-outlet">
-              <line x1="192" y1="138" x2="230" y2="138"
-                    stroke="#ee8b42" stroke-width="3.5" stroke-linecap="round"/>
-              <line x1="174" y1="138" x2="192" y2="138"
-                    stroke="#f1ad78" stroke-width="3" stroke-linecap="round" opacity="0.95"/>
-              <circle class="r-flow-out" cx="200" cy="138" r="2.2" fill="#ee8b42"/>
-              <circle class="r-flow-out" cx="215" cy="138" r="1.8" fill="#ee8b42"
-                      style="animation-delay:-0.75s"/>
-              <circle class="r-flow-out" cx="183" cy="138" r="1.7" fill="#ee8b42"
-                      style="animation-delay:-0.38s"/>
-              <circle cx="240" cy="138" r="8" fill="#fff3e8" stroke="#ee8b42" stroke-width="1.8"/>
-              <path d="M237,135 L245,138 L237,141 Z" fill="#ee8b42"/>
-              <text class="r-port-label r-port-label-out" x="226" y="126">F</text>
-            </g>
-
-            <!-- ── Vmax line (fed-batch) ── -->
-            <g id="r-vmax" class="r-vmax">
-              <line x1="68" y1="55" x2="192" y2="55"
-                    stroke="#9a3d57" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.85"/>
-              <text x="196" y="59" font-size="8.5" fill="#9a3d57" font-weight="600"
-                    font-family="IBM Plex Sans, sans-serif">V<tspan dy="3" font-size="6.5">max</tspan></text>
-            </g>
-
-            <!-- ── V₀ marker (fed-batch) ── -->
-            <g id="r-v0m" class="r-v0m">
-              <line x1="60" y1="117" x2="71" y2="117" stroke="#607080" stroke-width="1.5"/>
-              <text x="56" y="121" font-size="8.5" fill="#607080" text-anchor="end"
-                    font-family="IBM Plex Sans, sans-serif">V<tspan dy="3" font-size="6.5">0</tspan></text>
-            </g>
-
-            <!-- ── mode equation label ── -->
-            <text id="r-eq-text" x="130" y="178" text-anchor="middle"
-                  font-size="9.5" font-weight="600" fill="#3a4a5a"
-                  font-family="IBM Plex Sans, sans-serif">Fin = Fout · D = F/V = cte.</text>
-          </svg>
-        </figure>
-
-        <!-- model + mode meta row -->
-        <div class="reactor-meta">
-          <div class="reactor-meta-item">
-            <span class="reactor-meta-label">Modelo</span>
-            <strong id="hero-model-name" class="reactor-meta-value">Haldane / Andrews</strong>
+          <!-- Mini animated reactor + meta -->
+          <div class="sidebar-reactor">
+            <figure class="sidebar-reactor-fig" aria-label="Diagrama del modo de cultivo activo">
+              <svg id="reactor-svg" class="mode-continuous" viewBox="0 0 260 185"
+                   xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+                <defs>
+                  <clipPath id="rvc">
+                    <rect x="71" y="36" width="118" height="124" rx="2"/>
+                  </clipPath>
+                </defs>
+                <rect x="71" y="25" width="124" height="141" rx="9" fill="rgba(0,0,0,0.05)"/>
+                <rect x="68" y="22" width="124" height="140" rx="8" fill="#f5f8fa" stroke="#8fa0b0" stroke-width="2"/>
+                <rect x="68" y="22" width="124" height="16" rx="8" fill="#dde6ef"/>
+                <rect x="95"  y="16" width="5" height="8" rx="1.5" fill="#8fa0b0"/>
+                <rect x="163" y="16" width="5" height="8" rx="1.5" fill="#8fa0b0"/>
+                <g id="r-liquid" clip-path="url(#rvc)">
+                  <g id="r-liq-inner">
+                    <rect x="71" y="36" width="118" height="124" fill="#bde2cc"/>
+                    <line x1="71" y1="38" x2="189" y2="38" stroke="rgba(255,255,255,0.55)" stroke-width="2.5"/>
+                  </g>
+                </g>
+                <g clip-path="url(#rvc)">
+                  <circle class="r-cell" cx="88"  cy="122" r="3.0" fill="#0d7c66"/>
+                  <circle class="r-cell" cx="110" cy="138" r="2.5" fill="#0d7c66"/>
+                  <circle class="r-cell" cx="130" cy="120" r="3.0" fill="#0d7c66"/>
+                  <circle class="r-cell" cx="152" cy="135" r="2.5" fill="#0d7c66"/>
+                  <circle class="r-cell" cx="170" cy="123" r="3.0" fill="#0d7c66"/>
+                  <circle class="r-cell" cx="100" cy="150" r="2.0" fill="#0d7c66"/>
+                  <circle class="r-cell" cx="155" cy="149" r="2.5" fill="#0d7c66"/>
+                  <circle class="r-cell" cx="130" cy="152" r="2.0" fill="#0d7c66"/>
+                  <circle class="r-cell" cx="85"  cy="143" r="2.0" fill="#0d7c66"/>
+                  <circle class="r-cell" cx="172" cy="144" r="2.0" fill="#0d7c66"/>
+                </g>
+                <g clip-path="url(#rvc)">
+                  <line x1="130" y1="36" x2="130" y2="148" stroke="#a0b4c2" stroke-width="2.5"/>
+                  <g id="r-impeller">
+                    <circle cx="130" cy="118" r="5.2" fill="#f5f8fa" stroke="#8fa0b0" stroke-width="2"/>
+                    <line x1="130" y1="118" x2="151" y2="112" stroke="#8fa0b0" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="130" y1="118" x2="145" y2="131" stroke="#8fa0b0" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="130" y1="118" x2="109" y2="124" stroke="#8fa0b0" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="130" y1="118" x2="115" y2="105" stroke="#8fa0b0" stroke-width="3.2" stroke-linecap="round"/>
+                    <circle cx="130" cy="118" r="18" fill="none" stroke="#8fa0b0" stroke-width="1.2" opacity="0.22"/>
+                  </g>
+                </g>
+                <rect x="68" y="22" width="124" height="140" rx="8" fill="none" stroke="#8fa0b0" stroke-width="2"/>
+                <g id="r-inlet" class="r-inlet">
+                  <line x1="26" y1="54" x2="68" y2="54" stroke="#4285f4" stroke-width="4.2" stroke-linecap="round"/>
+                  <line x1="68" y1="54" x2="88" y2="54" stroke="#78aefb" stroke-width="3.2" stroke-linecap="round" opacity="0.95"/>
+                  <circle cx="38" cy="54" r="8" fill="#e8f0fe" stroke="#4285f4" stroke-width="1.8"/>
+                  <path d="M35,51 L43,54 L35,57 Z" fill="#4285f4"/>
+                  <circle class="r-flow-in" cx="44" cy="54" r="2.3" fill="#4285f4"/>
+                  <circle class="r-flow-in" cx="58" cy="54" r="1.9" fill="#4285f4" style="animation-delay:-0.75s"/>
+                  <circle class="r-flow-in" cx="75" cy="54" r="1.7" fill="#4285f4" style="animation-delay:-0.38s"/>
+                  <circle class="r-feed-drop" cx="88" cy="58" r="2.4" fill="#bde2cc"/>
+                  <circle class="r-feed-drop" cx="88" cy="58" r="2.0" fill="#bde2cc" style="animation-delay:-0.65s"/>
+                  <circle class="r-feed-drop" cx="88" cy="58" r="1.8" fill="#bde2cc" style="animation-delay:-1.1s"/>
+                  <text class="r-port-label" x="26" y="43">F</text>
+                </g>
+                <g id="r-outlet" class="r-outlet">
+                  <line x1="192" y1="138" x2="230" y2="138" stroke="#ee8b42" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="174" y1="138" x2="192" y2="138" stroke="#f1ad78" stroke-width="3" stroke-linecap="round" opacity="0.95"/>
+                  <circle class="r-flow-out" cx="200" cy="138" r="2.2" fill="#ee8b42"/>
+                  <circle class="r-flow-out" cx="215" cy="138" r="1.8" fill="#ee8b42" style="animation-delay:-0.75s"/>
+                  <circle class="r-flow-out" cx="183" cy="138" r="1.7" fill="#ee8b42" style="animation-delay:-0.38s"/>
+                  <circle cx="240" cy="138" r="8" fill="#fff3e8" stroke="#ee8b42" stroke-width="1.8"/>
+                  <path d="M237,135 L245,138 L237,141 Z" fill="#ee8b42"/>
+                  <text class="r-port-label r-port-label-out" x="226" y="126">F</text>
+                </g>
+                <g id="r-vmax" class="r-vmax">
+                  <line x1="68" y1="55" x2="192" y2="55" stroke="#9a3d57" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.85"/>
+                  <text x="196" y="59" font-size="8.5" fill="#9a3d57" font-weight="600" font-family="IBM Plex Sans, sans-serif">V<tspan dy="3" font-size="6.5">max</tspan></text>
+                </g>
+                <g id="r-v0m" class="r-v0m">
+                  <line x1="60" y1="117" x2="71" y2="117" stroke="#607080" stroke-width="1.5"/>
+                  <text x="56" y="121" font-size="8.5" fill="#607080" text-anchor="end" font-family="IBM Plex Sans, sans-serif">V<tspan dy="3" font-size="6.5">0</tspan></text>
+                </g>
+                <text id="r-eq-text" x="130" y="178" text-anchor="middle" font-size="9.5" font-weight="600"
+                      fill="#3a4a5a" font-family="IBM Plex Sans, sans-serif">Fin = Fout · D = F/V = cte.</text>
+              </svg>
+            </figure>
+            <div class="sidebar-reactor-info">
+              <strong id="hero-model-name">Haldane / Andrews</strong>
+              <span id="hero-culture-name">Continuo (Chemostat)</span>
+              <span id="runtime-status" class="status-badge">Cargando...</span>
+            </div>
           </div>
-          <div class="reactor-meta-item">
-            <span class="reactor-meta-label">Modo</span>
-            <strong id="hero-culture-name" class="reactor-meta-value">Continuo (Chemostat)</strong>
-          </div>
-        </div>
 
-      </div>
-    </header>
-
-    <main class="layout">
-      <aside class="control-panel">
-        <section class="panel-section primary-config">
-          <div class="section-title">
-            <h2>Configuración principal</h2>
-            <p>Selecciona primero la cinética, el modo de cultivo y la estrategia de control.</p>
+          <!-- Mode chips: segmented control for culture mode -->
+          <div class="mode-chips" role="group" aria-label="Modo de cultivo">
+            <button class="mode-chip" data-mode="batch" type="button">Lote</button>
+            <button class="mode-chip" data-mode="fedbatch" type="button">Fed-batch</button>
+            <button class="mode-chip active" data-mode="continuous" type="button">Continuo</button>
           </div>
-          <div class="primary-choice-grid">
-            <label class="control primary-choice">
-              <span>Cinética de crecimiento</span>
+          <!-- Hidden select, kept in sync with chips by JS -->
+          <select id="culture_mode" class="visually-hidden" tabindex="-1" aria-hidden="true">
+            <option value="batch">Lote (Batch)</option>
+            <option value="fedbatch">Lote alimentado (Fed-batch)</option>
+            <option value="continuous" selected>Continuo (Chemostat)</option>
+          </select>
+
+          <!-- Primary selects -->
+          <div class="sidebar-primaries">
+            <div class="sidebar-primary-field">
+              <label class="sidebar-field-label" for="growth_model">Cinética de crecimiento</label>
               <select id="growth_model" class="select-control select-control-emphasis">
                 <option value="monod">Monod</option>
-                <option value="monod_cell_death">Monod con muerte celular</option>
+                <option value="monod_cell_death">Monod + muerte celular</option>
                 <option value="haldane" selected>Haldane / Andrews</option>
-                <option value="product_competitive">Inhibición competitiva por producto</option>
-                <option value="product_noncompetitive">Inhibición no competitiva por producto</option>
-                <option value="product_linear">Inhibición lineal por producto</option>
-                <option value="product_exponential">Inhibición exponencial por producto</option>
+                <option value="product_competitive">Inhibición competitiva (P)</option>
+                <option value="product_noncompetitive">Inhibición no competitiva (P)</option>
+                <option value="product_linear">Inhibición lineal (P)</option>
+                <option value="product_exponential">Inhibición exponencial (P)</option>
               </select>
-            </label>
-            <label class="control primary-choice">
-              <span>Modo de cultivo</span>
-              <select id="culture_mode" class="select-control select-control-emphasis">
-                <option value="batch">Lote (Batch)</option>
-                <option value="fedbatch">Lote alimentado (Fed-batch)</option>
-                <option value="continuous" selected>Continuo (Chemostat)</option>
-              </select>
-            </label>
-            <label class="control primary-choice">
-              <span>Esquema de control</span>
+            </div>
+            <div class="sidebar-primary-field">
+              <label class="sidebar-field-label" for="control_mode">Esquema de control</label>
               <select id="control_mode" class="select-control select-control-emphasis">
                 <option value="off" selected>Sin control</option>
                 <option value="proportional">Proporcional (P)</option>
@@ -224,1146 +177,816 @@
                 <option value="pd">PD</option>
                 <option value="pid">PID</option>
               </select>
-            </label>
-          </div>
-        </section>
-
-        <section class="panel-section">
-          <div class="section-title">
-            <h2>Microorganismo</h2>
-            <p>Parámetros cinéticos y de formación de producto del microorganismo.</p>
-          </div>
-          <div class="control-list">
-            <label class="control">
-              <span>&mu;<sub>max</sub> (h<sup>-1</sup>)</span>
-              <input id="mu_max" class="number-control" type="number" min="0" step="0.01" value="1">
-            </label>
-            <label class="control">
-              <span>K<sub>s</sub> (g/L)</span>
-              <input id="Ks" class="number-control" type="number" min="0" step="0.01" value="1">
-            </label>
-            <label class="control parameter-conditional" data-models="haldane">
-              <span>K<sub>i</sub> (g/L)</span>
-              <input id="Ki" class="number-control" type="number" min="0" step="0.1" value="25">
-            </label>
-            <label class="control parameter-conditional" data-models="product_competitive,product_noncompetitive">
-              <span>K<sub>ip</sub> (g/L)</span>
-              <input id="Kip" class="number-control" type="number" min="0" step="0.1" value="12">
-            </label>
-            <label class="control parameter-conditional" data-models="product_linear,product_exponential">
-              <span>k<sub>p</sub> (L/g)</span>
-              <input id="kp" class="number-control" type="number" min="0" step="0.001" value="0.08">
-            </label>
-            <label class="control">
-              <span>Y<sub>x/s</sub> (g/g)</span>
-              <input id="Yxs" class="number-control" type="number" min="0.001" step="0.01" value="0.5">
-            </label>
-            <label class="control parameter-conditional" data-models="monod_cell_death">
-              <span>k<sub>d</sub> (h<sup>-1</sup>)</span>
-              <input id="kd" class="number-control" type="number" min="0" step="0.005" value="0.02">
-            </label>
-            <label class="control">
-              <span>Modelo de q<sub>p</sub></span>
-              <select id="product_mode" class="select-control">
-                <option value="none" selected>Sin formación de producto</option>
-                <option value="growth_associated">Asociado al crecimiento</option>
-                <option value="nongrowth_associated">No asociado al crecimiento</option>
-              </select>
-            </label>
-            <label class="control parameter-conditional" data-models="product_mode_growth_associated">
-              <span>&alpha; (g<sub>P</sub>/g<sub>X</sub>)</span>
-              <input id="alpha" class="number-control" type="number" min="0" step="0.01" value="0.35">
-            </label>
-            <label class="control parameter-conditional" data-models="product_mode_nongrowth_associated">
-              <span>&beta; (g<sub>P</sub>/g<sub>X</sub>/h)</span>
-              <input id="beta" class="number-control" type="number" min="0" step="0.001" value="0.04">
-            </label>
-          </div>
-        </section>
-
-        <section class="panel-section">
-          <div class="section-title">
-            <h2>Biorreactor</h2>
-            <p>Condiciones de operación y alimentación del reactor.</p>
-          </div>
-          <div class="control-list">
-            <label class="control">
-              <span id="working-volume-label">Volumen de trabajo V<sub>0</sub> (L)</span>
-              <input id="V_working" class="number-control" type="number" min="0.001" step="0.1" value="2">
-            </label>
-            <label class="control parameter-conditional" data-culture="fedbatch">
-              <span>F (L/h)</span>
-              <input id="F" class="number-control" type="number" min="0" step="0.01" value="0.1">
-            </label>
-            <label class="control parameter-conditional" data-culture="fedbatch">
-              <span>Límite de volumen</span>
-              <select id="vmax_mode" class="select-control">
-                <option value="idealized" selected>Idealizado</option>
-                <option value="limited">Usar Vmax del reactor</option>
-              </select>
-            </label>
-            <label class="control parameter-conditional" data-culture="fedbatch" data-models="vmax_limited">
-              <span>Capacidad máxima del reactor V<sub>max</sub> (L)</span>
-              <input id="V_max" class="number-control" type="number" min="0.001" step="0.1" value="10">
-            </label>
-            <label class="control parameter-conditional" data-culture="fedbatch,continuous">
-              <span id="sr-parameter-label">S<sub>r</sub> (sustrato en la alimentación, g/L)</span>
-              <input id="S_r" class="number-control" type="number" min="0" step="1" value="100">
-            </label>
-            <label class="control parameter-conditional" data-culture="continuous">
-              <span id="d-parameter-label">D (h<sup>-1</sup>)</span>
-              <input id="D" class="number-control" type="number" min="0" step="0.01" value="0.5">
-            </label>
-          </div>
-        </section>
-
-        <section class="panel-section">
-          <div class="section-title">
-            <h2>Simulación</h2>
-            <p>Condiciones iniciales y configuración numérica.</p>
-          </div>
-          <div class="control-list">
-            <label class="control">
-              <span>X<sub>0</sub> (g/L)</span>
-              <input id="X0" class="number-control" type="number" min="0" step="0.01" value="20">
-            </label>
-            <label class="control">
-              <span>S<sub>0</sub> (g/L)</span>
-              <input id="S0" class="number-control" type="number" min="0" step="0.1" value="45">
-            </label>
-            <label class="control">
-              <span>P<sub>0</sub> (g/L)</span>
-              <input id="P0" class="number-control" type="number" min="0" step="0.1" value="0">
-            </label>
-            <label class="control">
-              <span>&Delta;t (h)</span>
-              <input id="dt" class="number-control" type="number" min="0.0001" step="0.01" value="0.01">
-            </label>
-            <label class="control">
-              <span>Tiempo final (h)</span>
-              <input id="t_final" class="number-control" type="number" min="0.001" max="240" step="1" value="24">
-            </label>
-          </div>
-        </section>
-
-        <section class="panel-section">
-          <div class="section-title">
-            <h2>Control</h2>
-            <p id="control-section-description">Parámetros del lazo de control y de la referencia deseada.</p>
-          </div>
-          <div class="control-list">
-            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
-              <span>Variable controlada</span>
-              <select id="control_variable" class="select-control">
-                <option value="S" selected>Sustrato S</option>
-                <option value="X">Biomasa X</option>
-                <option value="P">Producto P</option>
-              </select>
-            </label>
-            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
-              <span>Actuador</span>
-              <select id="control_target" class="select-control">
-                <option value="D" selected>Dilución D</option>
-                <option value="S_r">Sustrato de alimentación S<sub>r</sub></option>
-              </select>
-            </label>
-            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
-              <span id="control-setpoint-label">S<sub>set</sub> (g/L)</span>
-              <input id="control_setpoint" class="number-control" type="number" min="0" step="0.1" value="23.96">
-            </label>
-            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
-              <span id="control-kc-label">K<sub>c</sub> (h<sup>-1</sup> / (g/L))</span>
-              <input id="control_kc" class="number-control" type="number" step="any" value="-0.2">
-            </label>
-            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active" data-control-modes="integral,pi,pid">
-              <span>&tau;<sub>I</sub> (h)</span>
-              <input id="control_tau_i" class="number-control" type="number" min="0.001" step="any" value="6">
-            </label>
-            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active" data-control-modes="derivative,pd,pid">
-              <span>&tau;<sub>D</sub> (h)</span>
-              <input id="control_tau_d" class="number-control" type="number" min="0" step="any" value="0.45">
-            </label>
-            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
-              <span id="control-min-label">D minimo</span>
-              <input id="control_min" class="number-control" type="number" min="0" max="1.5" step="0.01" value="0.05">
-            </label>
-            <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
-              <span id="control-max-label">D maximo</span>
-              <input id="control_max" class="number-control" type="number" min="0" max="1.5" step="0.01" value="0.95">
-            </label>
-          </div>
-        </section>
-
-      </aside>
-
-      <section class="content">
-        <section class="metrics-grid">
-          <article class="metric-card">
-            <span>Biomasa final</span>
-            <strong id="final-x">-</strong>
-          </article>
-          <article class="metric-card">
-            <span>Sustrato final</span>
-            <strong id="final-s">-</strong>
-          </article>
-          <article class="metric-card">
-            <span>Producto final</span>
-            <strong id="final-p">-</strong>
-          </article>
-          <article class="metric-card">
-            <span>&mu; pico</span>
-            <strong id="peak-mu">-</strong>
-          </article>
-          <article class="metric-card">
-            <span>Tiempo de agotamiento</span>
-            <strong id="depletion-time">-</strong>
-          </article>
-          <article class="metric-card parameter-hidden" id="final-v-card">
-            <span>Volumen final</span>
-            <strong id="final-v">-</strong>
-          </article>
-          <article class="metric-card parameter-hidden" id="control-output-card">
-            <span id="control-output-label">Actuador final</span>
-            <strong id="control-output">-</strong>
-          </article>
-        </section>
-
-        <section class="plot-card">
-          <div class="card-header">
-            <h2>Trayectorias temporales</h2>
-          </div>
-          <div id="time-series-plot" class="plot"></div>
-        </section>
-
-        <section class="plot-card">
-          <div class="card-header">
-            <h2>Diagrama de fases</h2>
-            <p>Trayectoria del cultivo en el plano biomasa-sustrato.</p>
-          </div>
-          <div id="phase-plot" class="plot"></div>
-        </section>
-
-        <section class="plot-card">
-          <div class="card-header">
-            <h2>Evolución del volumen</h2>
-            <p>Constante en lote y quimiostato; creciente en lote alimentado.</p>
-          </div>
-          <div id="volume-plot" class="plot"></div>
-        </section>
-
-        <section class="plot-card parameter-hidden" id="control-plot-card">
-          <div class="card-header">
-            <h2 id="control-plot-title">Seguimiento de control</h2>
-            <p id="control-plot-description">Compara la variable controlada con su setpoint y la accion aplicada al reactor.</p>
-          </div>
-          <div id="control-plot" class="plot"></div>
-        </section>
-
-        <section class="guide-section">
-
-          <!-- Banner: always visible — clicking toggles the guide panel -->
-          <div class="guide-banner" id="guide-banner" role="button" tabindex="0"
-               aria-expanded="false" aria-controls="guide-panel">
-            <div class="guide-banner-main">
-              <span class="guide-kicker">Guía de interpretación</span>
-              <h2 class="guide-title">De los principios biologicos a las ecuaciones que mueven la simulacion</h2>
-              <p class="guide-copy">
-                Explora de dónde vienen las ecuaciones del modelo: qué significa μ,
-                cómo se construye un balance de masa para un biorreactor y qué representa
-                cada término en los balances de biomasa, sustrato, producto y volumen.
-              </p>
-              <div class="guide-topics">
-                <span class="guide-topic">Velocidad específica μ</span>
-                <span class="guide-topic">Tasa de dilución D</span>
-                <span class="guide-topic">Balances de masa</span>
-                <span class="guide-topic">Modos de cultivo</span>
-                <span class="guide-topic">Integracion numerica RK4</span>
-                <span class="guide-topic">Control P, I y D</span>
-              </div>
-            </div>
-            <div class="guide-banner-action">
-              <span class="guide-action-label">Abrir guía</span>
-              <svg class="guide-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                   stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
             </div>
           </div>
 
-          <!-- Collapsible guide panel -->
-          <div class="guide-panel" id="guide-panel" aria-hidden="true">
-            <div class="guide-panel-inner">
+        </div><!-- /sidebar-top -->
 
-        <section class="teaching-panel">
+        <!-- ── Accordion sections ── -->
+        <div class="sidebar-body">
 
-          <!-- Ecuación de crecimiento activa -->
-          <article class="teaching-card equation-card">
-            <h3 id="equation-card-title">Ecuación de crecimiento: Monod</h3>
-            <div class="textbook-equation" id="equation-label">
-              &mu;(S) = <span class="frac"><span class="top">&mu;<sub>max</sub>S</span><span class="bottom">K<sub>s</sub> + S</span></span>
-            </div>
-            <p id="equation-description">
-              La velocidad específica de crecimiento aumenta con el sustrato y se aproxima a un máximo cuando el medio deja de ser limitante.
-            </p>
-            <div class="equation-system">
-              <div class="system-title" id="system-title">Balances del cultivo en lote</div>
-              <div class="textbook-equation" id="biomass-balance">
-                <span class="derivative">dX/dt</span> = &mu;X
-              </div>
-              <div class="textbook-equation" id="substrate-balance">
-                <span class="derivative">dS/dt</span> = &minus;<span class="frac"><span class="top">&mu;X</span><span class="bottom">Y<sub>x/s</sub></span></span>
-              </div>
-              <div class="textbook-equation" id="product-balance">
-                <span class="derivative">dP/dt</span> = q<sub>p</sub>X
-              </div>
-              <div class="textbook-equation parameter-hidden" id="volume-balance">
-                <span class="derivative">dV/dt</span> = F
-              </div>
-              <div class="textbook-equation" id="product-mode-equation">
-                q<sub>p</sub> = &alpha;&mu;
-              </div>
-              <div class="textbook-equation parameter-hidden" id="control-error-equation">
-                E(t) = S(t) - S&#770;
-              </div>
-              <div class="textbook-equation parameter-hidden" id="control-law-equation">
-                D(t) = D&#770; + K<sub>c</sub>E(t)
-              </div>
-            </div>
-          </article>
-
-          <!-- ¿Qué es μ? -->
-          <article class="teaching-card">
-            <h3>¿Qué es μ, la velocidad específica de crecimiento?</h3>
-            <p>
-              <span class="inline-math">&mu;</span> tiene unidades de <span class="inline-math">h<sup>&minus;1</sup></span>. El calificativo <em>específica</em> significa que está normalizada por la biomasa presente: el producto <span class="inline-math">&mu; &middot; X</span> da la velocidad volumétrica real de producción de células
-              <span class="inline-equation">(<span class="frac frac-inline"><span class="top">g<sub>X</sub></span><span class="bottom">L &middot; h</span></span>)</span>.
-              Si duplicas la biomasa con la misma <span class="inline-math">&mu;</span>, el cultivo crece el doble de rápido en conjunto, pero cada célula trabaja igual.
-            </p>
-            <div class="concept-box">
-              <strong class="inline-math">&mu;<sub>max</sub></strong> &mdash; velocidad máxima cuando el sustrato es abundante
-              (<span class="inline-math">S &gg; K<sub>s</sub></span>).<br>
-              <strong class="inline-math">K<sub>s</sub></strong> &mdash; concentración de sustrato a la que
-              <span class="inline-math">&mu; = &mu;<sub>max</sub> / 2</span>.
-              Cuanto menor <span class="inline-math">K<sub>s</sub></span>, mayor afinidad del microorganismo por el sustrato.
-            </div>
-            <p>
-              Monod captura la <em>saturación cinética</em>: a <span class="inline-math">S</span> bajo,
-              <span class="inline-equation">&mu; &asymp; <span class="frac frac-inline"><span class="top">&mu;<sub>max</sub></span><span class="bottom">K<sub>s</sub></span></span> &middot; S</span>
-              y el crecimiento es casi proporcional a <span class="inline-math">S</span>; a <span class="inline-math">S</span> alto,
-              <span class="inline-math">&mu; &rarr; &mu;<sub>max</sub></span> y añadir más sustrato no acelera el crecimiento.
-              Los modelos de Haldane e inhibición por producto extienden esta idea cuando el sustrato en exceso o el producto acumulado perjudican al microorganismo.
-            </p>
-          </article>
-
-          <!-- Balance de masa: principio general -->
-          <article class="teaching-card">
-            <h3>El balance de masa: principio general</h3>
-            <p>
-              Todo modelo dinámico de un biorreactor parte de la conservación de masa aplicada a un volumen de control bien mezclado:
-            </p>
-            <div class="concept-box concept-box-equation">
-              Acumulación = Entrada &minus; Salida + Generación por reacción
-            </div>
-            <p>
-              <strong>Acumulación</strong> es
-              <span class="inline-equation"><span class="frac frac-inline"><span class="top">d(C &middot; V)</span><span class="bottom">dt</span></span></span>.
-              Cuando <span class="inline-math">V</span> es constante se simplifica a
-              <span class="inline-equation"><span class="frac frac-inline"><span class="top">dC</span><span class="bottom">dt</span></span></span>.
-              En lote alimentado <span class="inline-math">V</span> crece con el tiempo, por lo que expandir
-              <span class="inline-equation"><span class="frac frac-inline"><span class="top">d(C &middot; V)</span><span class="bottom">dt</span></span></span>
-              introduce un término proporcional a <span class="inline-equation"><span class="frac frac-inline"><span class="top">F</span><span class="bottom">V</span></span></span> que actúa como dilución de la concentración, incluso sin efluente.
-            </p>
-            <p>
-              <strong>Entrada&nbsp;/&nbsp;Salida</strong>: en lote no hay flujos; en lote alimentado solo hay entrada estéril; en continuo entran y salen caudales iguales.
-            </p>
-            <p>
-              <strong>Generación</strong>: actividad biológica — crecimiento, consumo de sustrato y síntesis de metabolitos. La forma cinética de este término es lo que distingue cada modelo.
-            </p>
-          </article>
-
-          <!-- Tasa de dilución D -->
-          <article class="teaching-card">
-            <h3>La tasa de dilución D</h3>
-            <p>
-              La tasa de dilución cuantifica qué fracción del volumen del reactor se renueva por unidad de tiempo:
-            </p>
-            <div class="textbook-equation textbook-equation-compact">
-              D = <span class="frac"><span class="top">F</span><span class="bottom">V</span></span>
-              &nbsp; <span style="font-size:0.65em; font-weight:400; opacity:0.7">(h<sup>&minus;1</sup>)</span>
-            </div>
-            <p>
-              Su interpretación y comportamiento difieren según el modo de cultivo:
-            </p>
-            <div class="balance-table">
-              <div class="balance-row">
-                <span class="balance-mode">Lote</span>
-                <span class="balance-eq">D = 0</span>
-                <span class="balance-note">No hay flujos. Los balances no incluyen término de dilución.</span>
-              </div>
-              <div class="balance-row">
-                <span class="balance-mode">Lote alimentado</span>
-                <span class="balance-eq">D(t) = <span class="frac frac-inline"><span class="top">F</span><span class="bottom">V(t)</span></span></span>
-                <span class="balance-note">
-                  <span class="inline-math">D</span> varía con el tiempo. Si <span class="inline-math">F</span> es constante y <span class="inline-math">V</span> crece,
-                  <span class="inline-math">D</span> disminuye progresivamente. La dilución es máxima al inicio:
-                  <span class="inline-equation">D<sub>0</sub> = <span class="frac frac-inline"><span class="top">F</span><span class="bottom">V<sub>0</sub></span></span></span>.
-                  Si se activa <span class="inline-math">V<sub>max</sub></span>, la alimentación se corta cuando <span class="inline-math">V = V<sub>max</sub></span> y <span class="inline-math">D</span> cae a cero.
-                </span>
-              </div>
-              <div class="balance-row">
-                <span class="balance-mode">Continuo (quimiostato)</span>
-                <span class="balance-eq">D = <span class="frac frac-inline"><span class="top">F</span><span class="bottom">V</span></span> = cte.</span>
-                <span class="balance-note">
-                  <span class="inline-math">V</span> se mantiene fijo porque <span class="inline-math">F<sub>in</sub> = F<sub>out</sub></span>. El operador controla <span class="inline-math">D</span> directamente.
-                  <strong>Estado estacionario:</strong> cuando <span class="inline-math">D = &mu;</span>, la biomasa se mantiene constante.
-                  <strong>Lavado (<em>washout</em>):</strong> si <span class="inline-math">D &gt; &mu;</span>, las células salen más rápido de lo que crecen y <span class="inline-math">X &rarr; 0</span>.
-                </span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Balance de biomasa -->
-          <article class="teaching-card">
-            <h3>Balance de biomasa</h3>
-            <p>
-              Con alimentación estéril (sin células en la entrada), la generación es <span class="inline-math">&mu;X</span>
-              y el término de salida depende de si hay flujo y de si existe muerte celular:
-            </p>
-            <div class="balance-table">
-              <div class="balance-row">
-                <span class="balance-mode">Lote</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dX</span><span class="bottom">dt</span></span> = &mu;X</span>
-                <span class="balance-note">Sin flujos. La biomasa solo crece mientras haya sustrato.</span>
-              </div>
-              <div class="balance-row">
-                <span class="balance-mode">Lote alimentado</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dX</span><span class="bottom">dt</span></span> = <span style="white-space:nowrap">(&mu; &minus; D(t))X</span></span>
-                <span class="balance-note">
-                  El término <span class="inline-math">&minus;D(t)X</span> proviene de expandir
-                  <span class="inline-equation"><span class="frac frac-inline"><span class="top">d(XV)</span><span class="bottom">dt</span></span></span>:
-                  al crecer <span class="inline-math">V</span>, parte de <span class="inline-math">X</span> se diluye aunque no exista efluente.
-                  Como <span class="inline-equation">D(t) = <span class="frac frac-inline"><span class="top">F</span><span class="bottom">V(t)</span></span></span> decrece con el tiempo, su efecto se atenúa conforme el reactor se llena.
-                </span>
-              </div>
-              <div class="balance-row">
-                <span class="balance-mode">Continuo</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dX</span><span class="bottom">dt</span></span> = (&mu; &minus; D)X</span>
-                <span class="balance-note">
-                  <span class="inline-math">D</span> es constante. Si <span class="inline-math">D &gt; &mu;</span> la biomasa declina hasta desaparecer (<em>washout</em>).
-                </span>
-              </div>
-              <div class="balance-row">
-                <span class="balance-mode">Con muerte celular</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dX</span><span class="bottom">dt</span></span> = (&mu; &minus; k<sub>d</sub> &minus; D)X</span>
-                <span class="balance-note"><span class="inline-math">k<sub>d</sub></span> (h<sup>&minus;1</sup>) es la tasa de decaimiento endógeno. Actúa como un término de pérdida adicional, análogo a una dilución interna.</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Balance de sustrato -->
-          <article class="teaching-card">
-            <h3>Balance de sustrato y rendimiento</h3>
-            <p>
-              El rendimiento biomasa–sustrato <span class="inline-math">Y<sub>x/s</sub></span>
-              <span class="inline-equation">(<span class="frac frac-inline"><span class="top">g<sub>X</sub></span><span class="bottom">g<sub>S</sub></span></span>)</span>
-              indica cuánta biomasa se produce por gramo de sustrato consumido.
-              La velocidad específica de consumo es:
-            </p>
-            <div class="textbook-equation textbook-equation-compact">
-              q<sub>s</sub> = <span class="frac"><span class="top">&mu;</span><span class="bottom">Y<sub>x/s</sub></span></span>
-            </div>
-            <p>
-              El término de consumo en los balances es
-              <span class="inline-equation">&minus;<span class="frac frac-inline"><span class="top">&mu;X</span><span class="bottom">Y<sub>x/s</sub></span></span></span>.
-              Un <span class="inline-math">Y<sub>x/s</sub></span> alto indica menor costo metabólico de sustrato por gramo de biomasa producida.
-            </p>
-            <div class="balance-table">
-              <div class="balance-row">
-                <span class="balance-mode">Lote</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dS</span><span class="bottom">dt</span></span> = &minus;<span class="frac frac-inline"><span class="top">&mu;X</span><span class="bottom">Y<sub>x/s</sub></span></span></span>
-                <span class="balance-note">Solo consumo. <span class="inline-math">S</span> únicamente decrece, hasta agotarse o hasta que el crecimiento cesa.</span>
-              </div>
-              <div class="balance-row">
-                <span class="balance-mode">Lote alimentado</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dS</span><span class="bottom">dt</span></span> = D(t)(S<sub>r</sub> &minus; S) &minus; <span class="frac frac-inline"><span class="top">&mu;X</span><span class="bottom">Y<sub>x/s</sub></span></span></span>
-                <span class="balance-note">
-                  <span class="inline-math">S<sub>r</sub></span> es la concentración de sustrato en la alimentación.
-                  El término <span class="inline-math">D(t)(S<sub>r</sub> &minus; S)</span> aporta sustrato cuando
-                  <span class="inline-math">S<sub>r</sub> &gt; S</span> y lo diluye cuando <span class="inline-math">S<sub>r</sub> &lt; S</span>.
-                  Como <span class="inline-math">D(t)</span> decrece con el tiempo, el aporte neto de la alimentación también se atenúa.
-                </span>
-              </div>
-              <div class="balance-row">
-                <span class="balance-mode">Continuo</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dS</span><span class="bottom">dt</span></span> = D(S<sub>r</sub> &minus; S) &minus; <span class="frac frac-inline"><span class="top">&mu;X</span><span class="bottom">Y<sub>x/s</sub></span></span></span>
-                <span class="balance-note">
-                  <span class="inline-math">D</span> es constante. <span class="inline-math">D &cdot; S<sub>r</sub></span> entra con la alimentación y <span class="inline-math">D &cdot; S</span> sale con el efluente. En estado estacionario el sustrato residual
-                  <span class="inline-math">S</span> se mantiene constante, fijado por <span class="inline-math">D</span> y la cinética.
-                </span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Balance de producto -->
-          <article class="teaching-card">
-            <h3>Balance de producto: Luedeking–Piret</h3>
-            <p>
-              La velocidad específica de formación de producto <span class="inline-math">q<sub>p</sub></span>
-              se modela con la expresión de <strong>Luedeking–Piret</strong>, que combina un término ligado al crecimiento y uno independiente:
-            </p>
-            <div class="textbook-equation textbook-equation-compact">
-              q<sub>p</sub> = &alpha;&mu; + &beta;
-            </div>
-            <div class="concept-box">
-              <strong class="inline-math">&alpha;</strong>
-              <span class="inline-equation">(<span class="frac frac-inline"><span class="top">g<sub>P</sub></span><span class="bottom">g<sub>X</sub></span></span>)</span>
-              &mdash; coeficiente asociado al crecimiento.
-              El producto se forma en proporción a <span class="inline-math">&mu;</span>; si las células dejan de crecer (<span class="inline-math">&mu; = 0</span>), este término desaparece.<br><br>
-              <strong class="inline-math">&beta;</strong>
-              <span class="inline-equation">(<span class="frac frac-inline"><span class="top">g<sub>P</sub></span><span class="bottom">g<sub>X</sub> &middot; h</span></span>)</span>
-              &mdash; coeficiente no asociado al crecimiento. Las células siguen produciendo aunque estén en reposo (p.&nbsp;ej. metabolitos de mantenimiento).<br><br>
-              Esta app implementa los dos casos límite: <span class="inline-math">&beta; = 0</span> (solo asociado) y <span class="inline-math">&alpha; = 0</span> (solo no asociado). Si se elige <em>sin producto</em>, <span class="inline-math">q<sub>p</sub> = 0</span>.
-            </div>
-            <div class="balance-table">
-              <div class="balance-row">
-                <span class="balance-mode">Lote</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dP</span><span class="bottom">dt</span></span> = q<sub>p</sub>X</span>
-                <span class="balance-note">El producto solo se acumula; no hay salida.</span>
-              </div>
-              <div class="balance-row">
-                <span class="balance-mode">Lote alimentado</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dP</span><span class="bottom">dt</span></span> = q<sub>p</sub>X &minus; D(t)P</span>
-                <span class="balance-note">No hay efluente, pero la concentración de producto cae por dilución al aumentar <span class="inline-math">V</span>.</span>
-              </div>
-              <div class="balance-row">
-                <span class="balance-mode">Continuo</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dP</span><span class="bottom">dt</span></span> = q<sub>p</sub>X &minus; DP</span>
-                <span class="balance-note">El término <span class="inline-math">&minus;DP</span> representa el producto arrastrado por el efluente. En estado estacionario, <span class="inline-math">q<sub>p</sub>X = DP</span>.</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Volumen, V₀ y Vmax -->
-          <article class="teaching-card">
-            <h3>Volumen del reactor: V<sub>0</sub> y V<sub>max</sub></h3>
-            <p>
-              El volumen <span class="inline-math">V</span> no juega el mismo papel en los tres modos de cultivo,
-              y su evolución determina si aparece un término de dilución en los balances de concentración:
-            </p>
-            <div class="balance-table">
-              <div class="balance-row">
-                <span class="balance-mode">Lote</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dV</span><span class="bottom">dt</span></span> = 0</span>
-                <span class="balance-note">No entra ni sale líquido. <span class="inline-math">V = V<sub>0</sub></span> durante toda la operación; no existe dilución por expansión.</span>
-              </div>
-              <div class="balance-row">
-                <span class="balance-mode">Lote alimentado</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dV</span><span class="bottom">dt</span></span> = F</span>
-                <span class="balance-note">
-                  El volumen crece desde <span class="inline-math">V<sub>0</sub></span> (volumen inicial de operación). Si se activa el límite de reactor,
-                  la alimentación se corta automáticamente cuando <span class="inline-math">V = V<sub>max</sub></span> (capacidad física máxima).
-                  Se requiere <span class="inline-math">V<sub>0</sub> &le; V<sub>max</sub></span>; la simulación lo impone.
-                </span>
-              </div>
-              <div class="balance-row">
-                <span class="balance-mode">Continuo</span>
-                <span class="balance-eq"><span class="frac frac-inline"><span class="top">dV</span><span class="bottom">dt</span></span> = F<sub>in</sub> &minus; F<sub>out</sub> = 0</span>
-                <span class="balance-note">Entran y salen caudales iguales. <span class="inline-math">V = V<sub>0</sub></span> constante; <span class="inline-equation">D = <span class="frac frac-inline"><span class="top">F</span><span class="bottom">V<sub>0</sub></span></span></span> fijo.</span>
-              </div>
-            </div>
-            <p>
-              En lote alimentado, <span class="inline-math">V<sub>max</sub></span> modela la capacidad real del biorreactor. Operaciones cerca del límite implican
-              que <span class="inline-equation">D(t) = <span class="frac frac-inline"><span class="top">F</span><span class="bottom">V(t)</span></span></span> disminuye rápidamente y el efecto de la alimentación sobre la concentración de sustrato se atenúa antes de lo esperado.
-            </p>
-          </article>
-
-          <!-- Divider -->
-          <div class="teaching-divider">
-            <span>Cómo funciona la simulación numérica</span>
-          </div>
-
-          <!-- ¿Qué significa la simulación? -->
-          <article class="teaching-card">
-            <h3>¿Qué significa la simulación?</h3>
-            <p>
-              El sistema de ecuaciones diferenciales acopladas no tiene solución analítica cerrada cuando <span class="inline-math">&mu;</span> depende de <span class="inline-math">S</span> de forma no lineal.
-              La app parte de las condiciones iniciales
-              <span class="inline-math">X<sub>0</sub></span>, <span class="inline-math">S<sub>0</sub></span> y <span class="inline-math">P<sub>0</sub></span>
-              y avanza el sistema discretizado en pequeños pasos <span class="inline-math">&Delta;t</span>.
-            </p>
-            <p>
-              En cada paso:
-              (1)&nbsp;calcula <span class="inline-math">&mu;</span> a partir del <span class="inline-math">S</span> y <span class="inline-math">P</span> actuales,
-              (2)&nbsp;evalúa simultáneamente
-              <span class="inline-equation"><span class="frac frac-inline"><span class="top">dX</span><span class="bottom">dt</span></span></span>,
-              <span class="inline-equation"><span class="frac frac-inline"><span class="top">dS</span><span class="bottom">dt</span></span></span> y
-              <span class="inline-equation"><span class="frac frac-inline"><span class="top">dP</span><span class="bottom">dt</span></span></span>,
-              y (3)&nbsp;actualiza el estado del cultivo. El resultado es la trayectoria numérica <span class="inline-math">X(t)</span>, <span class="inline-math">S(t)</span>, <span class="inline-math">P(t)</span> — y <span class="inline-math">V(t)</span> en lote alimentado.
-            </p>
-            <p>
-              Cambiar un parámetro modifica la pendiente local del sistema en cada punto: por eso todas las curvas responden simultáneamente al mover un control.
-            </p>
-          </article>
-
-          <!-- RK4 -->
-          <article class="teaching-card">
-            <h3>Integración numérica: Runge-Kutta de 4.º orden</h3>
-            <p>
-              El método de Euler usa una sola pendiente por intervalo: sencillo, pero el error se acumula en
-              <span class="inline-math">O(&Delta;t<sup>2</sup>)</span>.
-              Runge-Kutta de cuarto orden evalúa <strong>cuatro pendientes</strong> dentro del mismo intervalo y las combina con pesos óptimos:
-            </p>
-            <div class="rk-block">
-              <div>k<sub>1</sub> = &Delta;t &middot; f(t<sub>n</sub>,&thinsp; y<sub>n</sub>) &nbsp;&mdash;&nbsp; pendiente al inicio</div>
-              <div>k<sub>2</sub> = &Delta;t &middot; f(t<sub>n</sub> + &Delta;t/2,&thinsp; y<sub>n</sub> + k<sub>1</sub>/2) &nbsp;&mdash;&nbsp; primer punto medio</div>
-              <div>k<sub>3</sub> = &Delta;t &middot; f(t<sub>n</sub> + &Delta;t/2,&thinsp; y<sub>n</sub> + k<sub>2</sub>/2) &nbsp;&mdash;&nbsp; segundo punto medio</div>
-              <div>k<sub>4</sub> = &Delta;t &middot; f(t<sub>n</sub> + &Delta;t,&thinsp; y<sub>n</sub> + k<sub>3</sub>) &nbsp;&mdash;&nbsp; pendiente al final</div>
-            </div>
-            <div class="textbook-equation textbook-equation-compact" style="margin-top:0.2rem;">
-              y<sub>n+1</sub> = y<sub>n</sub> +
-              <span class="frac"><span class="top">k<sub>1</sub> + 2k<sub>2</sub> + 2k<sub>3</sub> + k<sub>4</sub></span><span class="bottom">6</span></span>
-            </div>
-            <p>
-              El vector de estado <span class="inline-math">y = [X, S, P]</span> (más <span class="inline-math">V</span> en lote alimentado) avanza con error global de
-              <span class="inline-math">O(&Delta;t<sup>4</sup>)</span>: cuatro órdenes de magnitud mejor que Euler por cada reducción a la mitad de <span class="inline-math">&Delta;t</span>.
-              Por eso se pueden usar pasos de <span class="inline-math">&Delta;t = 0.05</span>&nbsp;h sin que las curvas diverjan.
-            </p>
-          </article>
-
-        </section><!-- /teaching-panel -->
-
-            </div><!-- /guide-panel-inner -->
-          </div><!-- /guide-panel -->
-
-        </section><!-- /guide-section -->
-
-        <!-- ══════════════════════════════════════════════════════
-             STABILITY ANALYSIS SECTION
-             ════════════════════════════════════════════════════ -->
-        <section class="stability-section" id="stability-section">
-
-          <div class="stability-banner" id="stability-banner" role="button" tabindex="0"
-               aria-expanded="false" aria-controls="stability-panel">
-            <div class="stability-banner-main">
-              <span class="stability-kicker">Análisis de estabilidad</span>
-              <h2 class="stability-title">Linealización, eigenvalores y control en lazo cerrado</h2>
-              <p class="stability-copy">
-                Desarrolla paso a paso los cálculos del libro: linealización del quimiostato alrededor del estado estacionario,
-                matriz jacobiana A y vector de entrada B, eigenvalores de lazo abierto y de lazo cerrado A<sub>cl</sub> = A + BK,
-                y la condición explícita sobre K<sub>c</sub> que garantiza la estabilidad.
-              </p>
-              <div class="stability-topics">
-                <span class="stability-topic">Variables de desviación</span>
-                <span class="stability-topic">Jacobiano A, vector B</span>
-                <span class="stability-topic">Eigenvalores λ₁, λ₂</span>
-                <span class="stability-topic">Lazo cerrado A<sub>cl</sub></span>
-                <span class="stability-topic">Condición de estabilidad K<sub>c</sub></span>
-                <span class="stability-topic">Eigenvectores</span>
-              </div>
-            </div>
-            <div class="stability-banner-action">
-              <span>Abrir análisis</span>
-              <svg class="stability-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </div>
-          </div>
-
-          <div class="stability-panel" id="stability-panel" aria-hidden="true">
-            <div class="stability-panel-inner">
-
-              <!-- ─── Live results card (updated with every simulation run) ─── -->
-              <div class="stability-live-card" id="stability-live-card">
-                <h3>Resultados para los parámetros actuales</h3>
-                <div id="stability-live-content">
-                  <p class="stability-no-control">
-                    Activa el modo continuo con cinética de Monod o Haldane para ver los cálculos en tiempo real.
-                  </p>
+          <!-- ① Microorganismo -->
+          <div class="acc-section" data-acc-id="micro">
+            <button class="acc-header" type="button" aria-expanded="false" aria-controls="acc-micro">
+              <span class="acc-icon-wrap acc-blue">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+              </span>
+              <span class="acc-title">Microorganismo</span>
+              <svg class="acc-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-body-grid" id="acc-micro">
+              <div class="acc-body-inner">
+                <div class="control-list">
+                  <label class="control">
+                    <span>&mu;<sub>max</sub> (h<sup>-1</sup>)</span>
+                    <input id="mu_max" class="number-control" type="number" min="0" step="0.01" value="1">
+                  </label>
+                  <label class="control">
+                    <span>K<sub>s</sub> (g/L)</span>
+                    <input id="Ks" class="number-control" type="number" min="0" step="0.01" value="1">
+                  </label>
+                  <label class="control parameter-conditional" data-models="haldane">
+                    <span>K<sub>i</sub> (g/L)</span>
+                    <input id="Ki" class="number-control" type="number" min="0" step="0.1" value="25">
+                  </label>
+                  <label class="control parameter-conditional" data-models="product_competitive,product_noncompetitive">
+                    <span>K<sub>ip</sub> (g/L)</span>
+                    <input id="Kip" class="number-control" type="number" min="0" step="0.1" value="12">
+                  </label>
+                  <label class="control parameter-conditional" data-models="product_linear,product_exponential">
+                    <span>k<sub>p</sub> (L/g)</span>
+                    <input id="kp" class="number-control" type="number" min="0" step="0.001" value="0.08">
+                  </label>
+                  <label class="control">
+                    <span>Y<sub>x/s</sub> (g/g)</span>
+                    <input id="Yxs" class="number-control" type="number" min="0.001" step="0.01" value="0.5">
+                  </label>
+                  <label class="control parameter-conditional" data-models="monod_cell_death">
+                    <span>k<sub>d</sub> (h<sup>-1</sup>)</span>
+                    <input id="kd" class="number-control" type="number" min="0" step="0.005" value="0.02">
+                  </label>
+                  <label class="control">
+                    <span>Modelo q<sub>p</sub></span>
+                    <select id="product_mode" class="select-control">
+                      <option value="none" selected>Sin producto</option>
+                      <option value="growth_associated">Ligado al crecimiento</option>
+                      <option value="nongrowth_associated">No ligado al crecimiento</option>
+                    </select>
+                  </label>
+                  <label class="control parameter-conditional" data-models="product_mode_growth_associated">
+                    <span>&alpha; (g<sub>P</sub>/g<sub>X</sub>)</span>
+                    <input id="alpha" class="number-control" type="number" min="0" step="0.01" value="0.35">
+                  </label>
+                  <label class="control parameter-conditional" data-models="product_mode_nongrowth_associated">
+                    <span>&beta; (g<sub>P</sub>/g<sub>X</sub>/h)</span>
+                    <input id="beta" class="number-control" type="number" min="0" step="0.001" value="0.04">
+                  </label>
                 </div>
               </div>
+            </div>
+          </div>
 
-              <!-- ─── Teaching cards ─── -->
-              <section class="teaching-panel">
+          <!-- ② Biorreactor -->
+          <div class="acc-section" data-acc-id="reactor">
+            <button class="acc-header" type="button" aria-expanded="false" aria-controls="acc-reactor">
+              <span class="acc-icon-wrap acc-green">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 3h6v4l3 4v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8l3-4V3z"/>
+                  <line x1="6" y1="11" x2="18" y2="11"/>
+                </svg>
+              </span>
+              <span class="acc-title">Biorreactor</span>
+              <svg class="acc-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-body-grid" id="acc-reactor">
+              <div class="acc-body-inner">
+                <div class="control-list">
+                  <label class="control">
+                    <span id="working-volume-label">Volumen de trabajo V<sub>0</sub> (L)</span>
+                    <input id="V_working" class="number-control" type="number" min="0.001" step="0.1" value="2">
+                  </label>
+                  <label class="control parameter-conditional" data-culture="fedbatch">
+                    <span>F (L/h)</span>
+                    <input id="F" class="number-control" type="number" min="0" step="0.01" value="0.1">
+                  </label>
+                  <label class="control parameter-conditional" data-culture="fedbatch">
+                    <span>Límite de volumen</span>
+                    <select id="vmax_mode" class="select-control">
+                      <option value="idealized" selected>Idealizado</option>
+                      <option value="limited">Usar V<sub>max</sub> del reactor</option>
+                    </select>
+                  </label>
+                  <label class="control parameter-conditional" data-culture="fedbatch" data-models="vmax_limited">
+                    <span>Capacidad máxima V<sub>max</sub> (L)</span>
+                    <input id="V_max" class="number-control" type="number" min="0.001" step="0.1" value="10">
+                  </label>
+                  <label class="control parameter-conditional" data-culture="fedbatch,continuous">
+                    <span id="sr-parameter-label">S<sub>r</sub> (sustrato en alimentación, g/L)</span>
+                    <input id="S_r" class="number-control" type="number" min="0" step="1" value="100">
+                  </label>
+                  <label class="control parameter-conditional" data-culture="continuous">
+                    <span id="d-parameter-label">D (h<sup>-1</sup>)</span>
+                    <input id="D" class="number-control" type="number" min="0" step="0.01" value="0.5">
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
 
-                <!-- ══ 1. Por qué linearizar ══ -->
-                <article class="teaching-card">
-                  <h3>El sistema no lineal: punto de partida</h3>
-                  <p>
-                    Los balances del quimiostato con dilución variable son un sistema de dos EDOs acopladas. Escrito en función de las dos variables de estado X y S, con D(t) como entrada:
-                  </p>
-                  <div class="textbook-equation">
-                    f<sub>1</sub>(X,S,D) =
-                    <span class="frac"><span class="top">dX</span><span class="bottom">dt</span></span>
-                    = (&mu;(S) &minus; D)X
-                  </div>
-                  <div class="textbook-equation">
-                    f<sub>2</sub>(X,S,D) =
-                    <span class="frac"><span class="top">dS</span><span class="bottom">dt</span></span>
-                    = D(S<sub>r</sub> &minus; S) &minus;
-                    <span class="frac"><span class="top">&mu;(S)X</span><span class="bottom">Y<sub>x/s</sub></span></span>
-                  </div>
-                  <p>
-                    La no linealidad viene de dos sitios: el producto μ(S)·X (cinética multiplicada por biomasa) y el producto D·S en el balance de sustrato. No existe solución analítica cerrada cuando μ(S) es no lineal. Sin embargo, <em>cerca de cualquier punto de operación estacionario</em> se puede sustituir el sistema completo por uno lineal, que sí tiene solución exacta. Esa solución exacta es la que da los eigenvalores y los tiempos de convergencia.
-                  </p>
-                </article>
+          <!-- ③ Simulación -->
+          <div class="acc-section" data-acc-id="sim">
+            <button class="acc-header" type="button" aria-expanded="false" aria-controls="acc-sim">
+              <span class="acc-icon-wrap acc-orange">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </span>
+              <span class="acc-title">Simulación</span>
+              <svg class="acc-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-body-grid" id="acc-sim">
+              <div class="acc-body-inner">
+                <div class="control-list">
+                  <label class="control">
+                    <span>X<sub>0</sub> (g/L)</span>
+                    <input id="X0" class="number-control" type="number" min="0" step="0.01" value="20">
+                  </label>
+                  <label class="control">
+                    <span>S<sub>0</sub> (g/L)</span>
+                    <input id="S0" class="number-control" type="number" min="0" step="0.1" value="45">
+                  </label>
+                  <label class="control">
+                    <span>P<sub>0</sub> (g/L)</span>
+                    <input id="P0" class="number-control" type="number" min="0" step="0.1" value="0">
+                  </label>
+                  <label class="control">
+                    <span>&Delta;t (h)</span>
+                    <input id="dt" class="number-control" type="number" min="0.0001" step="0.01" value="0.01">
+                  </label>
+                  <label class="control">
+                    <span>Tiempo final (h)</span>
+                    <input id="t_final" class="number-control" type="number" min="0.001" max="240" step="1" value="24">
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
 
-                <!-- ══ 2. Variables de desviación ══ -->
-                <article class="teaching-card">
-                  <h3>Variables de desviación: reescribir el sistema alrededor de (X̂, Ŝ, D̂)</h3>
-                  <p>
-                    Sea (X̂, Ŝ, D̂) el estado estacionario de interés. Se cumple que f₁(X̂, Ŝ, D̂) = 0 y f₂(X̂, Ŝ, D̂) = 0, es decir:
-                  </p>
-                  <div class="rk-block">
-                    <div>(&mu;(S&#770;) &minus; D&#770;)X&#770; = 0 &nbsp;&rArr;&nbsp; <strong>&mu;(S&#770;) = D&#770;</strong></div>
-                    <div>D&#770;(S<sub>r</sub> &minus; S&#770;) &minus; &mu;(S&#770;)X&#770;/Y<sub>x/s</sub> = 0 &nbsp;&rArr;&nbsp; <strong>X&#770; = (S<sub>r</sub> &minus; S&#770;)Y<sub>x/s</sub></strong></div>
-                  </div>
-                  <p>
-                    Estas dos relaciones serán las que permitan cancelar términos más adelante. Ahora se definen las <em>variables de desviación</em>:
-                  </p>
-                  <div class="textbook-equation textbook-equation-compact">
-                    X = X&#770; + X'&nbsp;&nbsp;&nbsp;
-                    S = S&#770; + S'&nbsp;&nbsp;&nbsp;
-                    D = D&#770; + D'
-                  </div>
-                  <p>
-                    X', S' y D' miden cuánto se aparta cada cantidad de su valor nominal. Cuando el sistema está en el estado estacionario, X' = S' = D' = 0. Cuando hay una perturbación, X' y S' son distintos de cero y el objetivo del control es hacer que vuelvan a cero.
-                  </p>
-                  <div class="concept-box">
-                    La ley de control proporcional en variables de desviación es simplemente<br>
-                    D'(t) = K<sub>c</sub>·S'(t) &nbsp;⟺&nbsp; D(t) = D&#770; + K<sub>c</sub>(S(t) &minus; S&#770;)
-                  </div>
-                </article>
+          <!-- ④ Control -->
+          <div class="acc-section" data-acc-id="control">
+            <button class="acc-header" type="button" aria-expanded="false" aria-controls="acc-control">
+              <span class="acc-icon-wrap acc-purple">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="6" x2="20" y2="6"/>
+                  <line x1="4" y1="12" x2="20" y2="12"/>
+                  <line x1="4" y1="18" x2="20" y2="18"/>
+                  <circle cx="8"  cy="6"  r="2.5" fill="currentColor" stroke="none"/>
+                  <circle cx="16" cy="12" r="2.5" fill="currentColor" stroke="none"/>
+                  <circle cx="10" cy="18" r="2.5" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+              <span class="acc-title">Control</span>
+              <svg class="acc-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-body-grid" id="acc-control">
+              <div class="acc-body-inner">
+                <div class="control-list">
+                  <p class="acc-section-note" id="control-section-description">Parámetros del lazo de control y referencia deseada.</p>
+                  <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+                    <span>Variable controlada</span>
+                    <select id="control_variable" class="select-control">
+                      <option value="S" selected>Sustrato S</option>
+                      <option value="X">Biomasa X</option>
+                      <option value="P">Producto P</option>
+                    </select>
+                  </label>
+                  <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+                    <span>Actuador</span>
+                    <select id="control_target" class="select-control">
+                      <option value="D" selected>Dilución D</option>
+                      <option value="S_r">Sustrato de alimentación S<sub>r</sub></option>
+                    </select>
+                  </label>
+                  <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+                    <span id="control-setpoint-label">S<sub>set</sub> (g/L)</span>
+                    <input id="control_setpoint" class="number-control" type="number" min="0" step="0.1" value="23.96">
+                  </label>
+                  <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+                    <span id="control-kc-label">K<sub>c</sub> (h<sup>-1</sup> / (g/L))</span>
+                    <input id="control_kc" class="number-control" type="number" step="any" value="-0.2">
+                  </label>
+                  <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active" data-control-modes="integral,pi,pid">
+                    <span>&tau;<sub>I</sub> (h)</span>
+                    <input id="control_tau_i" class="number-control" type="number" min="0.001" step="any" value="6">
+                  </label>
+                  <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active" data-control-modes="derivative,pd,pid">
+                    <span>&tau;<sub>D</sub> (h)</span>
+                    <input id="control_tau_d" class="number-control" type="number" min="0" step="any" value="0.45">
+                  </label>
+                  <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+                    <span id="control-min-label">D mínimo</span>
+                    <input id="control_min" class="number-control" type="number" min="0" max="1.5" step="0.01" value="0.05">
+                  </label>
+                  <label class="control parameter-conditional" data-culture="continuous" data-models="monod,haldane" data-control="active">
+                    <span id="control-max-label">D máximo</span>
+                    <input id="control_max" class="number-control" type="number" min="0" max="1.5" step="0.01" value="0.95">
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
 
-                <!-- ══ 3. Linealización del balance de biomasa ══ -->
-                <div class="stability-divider"><span>Linealización del balance de biomasa</span></div>
+        </div><!-- /sidebar-body -->
+      </aside><!-- /sidebar -->
 
-                <article class="teaching-card">
-                  <h3>Balance de biomasa: sustitución y expansión de Taylor</h3>
-                  <p>
-                    Se sustituye X = X̂ + X', S = Ŝ + S', D = D̂ + D' en f₁ y se expande μ(Ŝ + S') en serie de Taylor de primer orden:
-                  </p>
-                  <div class="concept-box" style="margin-bottom:0.9rem">
-                    <strong>Expansión de Taylor de μ alrededor de Ŝ:</strong><br>
-                    &mu;(S&#770; + S') &asymp; &mu;(S&#770;) + &mu;'(S&#770;)·S' + O(S'²)
-                  </div>
-                  <div class="deriv-block">
-                    <div class="deriv-step">
-                      <span class="deriv-label">Original</span>
-                      <span class="deriv-eq">
-                        <span class="frac frac-inline"><span class="top">dX'</span><span class="bottom">dt</span></span>
-                        = (&mu;(S&#770; + S') &minus; D&#770; &minus; D')(X&#770; + X')
-                      </span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">Taylor en μ</span>
-                      <span class="deriv-eq">
-                        = (&mu;(S&#770;) + &mu;'(S&#770;)S' &minus; D&#770; &minus; D')(X&#770; + X')
-                      </span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">Expandir</span>
-                      <span class="deriv-eq">
-                        = <span class="cancel">(&mu;(S&#770;)&minus;D&#770;)X&#770;</span>
-                        + (&mu;(S&#770;)&minus;D&#770;)X'
-                        + X&#770;&mu;'(S&#770;)S'
-                        &minus; X&#770;D'
-                        + <span class="cancel">&mu;'(S&#770;)S'·X' &minus; D'·X'</span>
-                      </span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">Cancelar SS</span>
-                      <span class="deriv-eq">
-                        &mu;(S&#770;) = D&#770; &rArr; <span class="cancel">(&mu;&minus;D&#770;)X&#770; = 0</span>
-                        &nbsp;y&nbsp; <span class="cancel">(&mu;&minus;D&#770;)X' = 0</span>.
-                        Términos cruzados X'S' y X'D' de orden 2 &rarr; despreciar.
-                      </span>
-                    </div>
-                    <div class="deriv-step deriv-result">
-                      <span class="deriv-label">Resultado</span>
-                      <span class="deriv-eq">
-                        <span class="frac frac-inline"><span class="top">dX'</span><span class="bottom">dt</span></span>
-                        = <span class="key-term">X&#770;&mu;'(S&#770;)</span>·S'
-                        <span class="key-term">&minus; X&#770;</span>·D'
-                      </span>
-                    </div>
-                  </div>
-                  <p>
-                    Lo que queda es completamente lineal en X', S' y D'. El coeficiente de S' es <span class="inline-box">a₁₂ = X̂·μ'(Ŝ)</span> y el coeficiente de D' es <span class="inline-box">b₁ = −X̂</span>. El coeficiente de X' es cero: la biomasa no se autoregula directamente, solo responde a cambios en S y en D.
-                  </p>
-                </article>
+      <!-- ══════════════════════════════════════
+           MAIN CONTENT
+           ══════════════════════════════════════ -->
+      <div class="main-content">
 
-                <!-- ══ 4. Linealización del balance de sustrato ══ -->
-                <div class="stability-divider"><span>Linealización del balance de sustrato</span></div>
+        <!-- Metrics strip -->
+        <div class="metrics-strip">
+          <div class="metric-pill">
+            <span>X final</span>
+            <strong id="final-x">—</strong>
+          </div>
+          <div class="metric-pill">
+            <span>S final</span>
+            <strong id="final-s">—</strong>
+          </div>
+          <div class="metric-pill">
+            <span>P final</span>
+            <strong id="final-p">—</strong>
+          </div>
+          <div class="metric-pill">
+            <span>&mu; pico</span>
+            <strong id="peak-mu">—</strong>
+          </div>
+          <div class="metric-pill">
+            <span>Agotamiento</span>
+            <strong id="depletion-time">—</strong>
+          </div>
+          <div class="metric-pill parameter-hidden" id="final-v-card">
+            <span>V final</span>
+            <strong id="final-v">—</strong>
+          </div>
+          <div class="metric-pill parameter-hidden" id="control-output-card">
+            <span id="control-output-label">Actuador final</span>
+            <strong id="control-output">—</strong>
+          </div>
+        </div>
 
-                <article class="teaching-card">
-                  <h3>Balance de sustrato: sustitución y expansión de Taylor</h3>
-                  <p>
-                    Se aplica el mismo procedimiento a f₂. La sustitución de D = D̂ + D' y μ(Ŝ+S') ≈ μ(Ŝ)+μ'(Ŝ)·S' da:
-                  </p>
-                  <div class="deriv-block">
-                    <div class="deriv-step">
-                      <span class="deriv-label">Original</span>
-                      <span class="deriv-eq">
-                        <span class="frac frac-inline"><span class="top">dS'</span><span class="bottom">dt</span></span>
-                        = (D&#770;+D')(S<sub>r</sub>&minus;S&#770;&minus;S')
-                        &minus;
-                        <span class="frac frac-inline"><span class="top">(&mu;(S&#770;)+&mu;'(S&#770;)S')(X&#770;+X')</span><span class="bottom">Y<sub>x/s</sub></span></span>
-                      </span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">Expandir</span>
-                      <span class="deriv-eq">
-                        = <span class="cancel">D&#770;(S<sub>r</sub>&minus;S&#770;)</span>
-                        &minus; D&#770;·S'
-                        + D'·(S<sub>r</sub>&minus;S&#770;)
-                        &minus; <span class="cancel">D'·S'</span>
-                        &minus; <span class="cancel">&mu;(S&#770;)X&#770;/Y<sub>x/s</sub></span>
-                        &minus; <span class="frac frac-inline"><span class="top">&mu;(S&#770;)X'</span><span class="bottom">Y<sub>x/s</sub></span></span>
-                        &minus; <span class="frac frac-inline"><span class="top">X&#770;&mu;'(S&#770;)S'</span><span class="bottom">Y<sub>x/s</sub></span></span>
-                        &minus; <span class="cancel">&mu;'S'X'/Y<sub>x/s</sub></span>
-                      </span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">Cancelar SS</span>
-                      <span class="deriv-eq">
-                        Condición SS: <span class="cancel">D&#770;(S<sub>r</sub>&minus;S&#770;) = &mu;(S&#770;)X&#770;/Y<sub>x/s</sub></span>.
-                        Términos D'S' y μ'S'X' son de orden 2 &rarr; despreciar.
-                        Y además &mu;(S&#770;) = D&#770; &rArr;
-                        &minus;&mu;(S&#770;)X'/Y<sub>x/s</sub> = &minus;D&#770;X'/Y<sub>x/s</sub>.
-                      </span>
-                    </div>
-                    <div class="deriv-step deriv-result">
-                      <span class="deriv-label">Resultado</span>
-                      <span class="deriv-eq">
-                        <span class="frac frac-inline"><span class="top">dS'</span><span class="bottom">dt</span></span>
-                        =
-                        <span class="key-term">&minus;<span class="frac frac-inline"><span class="top">D&#770;</span><span class="bottom">Y<sub>x/s</sub></span></span></span>·X'
-                        +
-                        <span class="key-term">(&minus;D&#770; &minus; <span class="frac frac-inline"><span class="top">X&#770;&mu;'(S&#770;)</span><span class="bottom">Y<sub>x/s</sub></span></span>)</span>·S'
-                        +
-                        <span class="key-term">(S<sub>r</sub>&minus;S&#770;)</span>·D'
-                      </span>
-                    </div>
-                  </div>
-                  <p>
-                    Los coeficientes son <span class="inline-box">a₂₁ = −D̂/Yₓ/ₛ</span>,
-                    <span class="inline-box">a₂₂ = −D̂ − X̂μ'(Ŝ)/Yₓ/ₛ</span> y
-                    <span class="inline-box">b₂ = Sᵣ − Ŝ</span>. El signo de a₂₂ depende de μ'(Ŝ): si μ' &lt; 0 (Haldane, rama descendente), el término positivo −X̂μ'/Yₓ/ₛ puede dominar y hacer a₂₂ &gt; 0.
-                  </p>
-                </article>
+        <!-- Insight banner -->
+        <div class="insight-banner">
+          <p id="insight-text">Cargando simulador...</p>
+        </div>
 
-                <!-- ══ 5. La jacobiana explícita ══ -->
-                <div class="stability-divider"><span>La jacobiana en forma matricial</span></div>
+        <!-- Main chart: time series -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h2>Trayectorias temporales</h2>
+            <p>Biomasa X (verde), sustrato S (naranja), producto P (azul) y velocidad específica &mu;.</p>
+          </div>
+          <div id="time-series-plot" class="chart-plot chart-plot-main"></div>
+        </div>
 
-                <article class="teaching-card">
-                  <h3>El sistema linealizado: forma matricial completa</h3>
-                  <p>
-                    Reuniendo los resultados de los dos balances, el sistema linearizado queda:
-                  </p>
-                  <div class="textbook-equation" style="font-size:0.97rem; line-height:2">
-                    <span class="frac"><span class="top">d</span><span class="bottom">dt</span></span>
-                    <span style="font-size:1.05em">⎡X'⎤</span><br>
-                    <span style="font-size:1.05em">⎣S'⎦</span>
-                    &nbsp;=&nbsp;
-                    <span style="font-size:1.05em">⎡</span>
-                    &nbsp;0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;X&#770;&mu;'(S&#770;)<span style="font-size:1.05em">⎤</span>
-                    <span style="font-size:1.05em">⎢</span>
-                    <br>
-                    <span style="font-size:1.05em">⎣</span>
-                    &minus;D&#770;/Y<sub>x/s</sub>&nbsp;&nbsp;
-                    &minus;D&#770;&minus;X&#770;&mu;'(S&#770;)/Y<sub>x/s</sub>
-                    <span style="font-size:1.05em">⎦</span>
-                    <span style="font-size:1.05em">⎡X'⎤</span><br>
-                    <span style="font-size:1.05em">⎣S'⎦</span>
-                    &nbsp;+&nbsp;
-                    <span style="font-size:1.05em">⎡</span>&minus;X&#770;<span style="font-size:1.05em">⎤</span><br>
-                    <span style="font-size:1.05em">⎣</span>S<sub>r</sub>&minus;S&#770;<span style="font-size:1.05em">⎦</span>
-                    D'
-                  </div>
-                  <p style="margin-top:0.8rem">Una forma más compacta de leer la misma estructura:</p>
-                  <div class="rk-block">
-                    <div style="font-weight:700; margin-bottom:0.3rem">Matriz A (jacobiana del sistema en lazo abierto):</div>
-                    <div>A = ⎡ a₁₁  a₁₂ ⎤ = ⎡      0           X̂·μ'(Ŝ)         ⎤</div>
-                    <div>&nbsp;&nbsp;&nbsp;&nbsp;⎣ a₂₁  a₂₂ ⎦ &nbsp;&nbsp;⎣ −D̂/Yₓₛ   −D̂ − X̂·μ'(Ŝ)/Yₓₛ ⎦</div>
-                    <div style="margin-top:0.5rem; font-weight:700">Vector B (cómo entra D' en los balances):</div>
-                    <div>B = ⎡ b₁ ⎤ = ⎡   −X̂    ⎤</div>
-                    <div>&nbsp;&nbsp;&nbsp;&nbsp;⎣ b₂ ⎦ &nbsp;&nbsp;⎣ Sᵣ − Ŝ ⎦</div>
-                  </div>
-                  <div class="concept-box">
-                    <strong>Por qué a₁₁ = 0 siempre:</strong> en el balance de biomasa,
-                    ∂f₁/∂X = μ(S) − D evaluada en el SS es μ(Ŝ) − D̂ = 0. La biomasa no se autoregula localmente: su única señal de error viene del sustrato (a₁₂) y de la dilución (b₁).<br><br>
-                    <strong>Por qué a₂₁ &lt; 0 siempre:</strong> más biomasa consume más sustrato, por lo que un exceso de X reduce la tasa de cambio de S. Ese efecto es siempre negativo y su magnitud es D̂/Yₓₛ.
-                  </div>
-                </article>
+        <!-- Secondary charts: phase + volume always as a 2-column pair -->
+        <div class="charts-row-pair">
 
-                <!-- ══ 6. Cómo D' entra en los balances, ecuación por ecuación ══ -->
-                <div class="stability-divider"><span>Cómo el término de dilución variable modifica cada ecuación</span></div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h2>Diagrama de fases X–S</h2>
+              <p>Trayectoria del cultivo en el plano biomasa–sustrato.</p>
+            </div>
+            <div id="phase-plot" class="chart-plot chart-plot-sm"></div>
+          </div>
 
-                <article class="teaching-card">
-                  <h3>D' en el balance de biomasa: por qué b₁ = −X̂</h3>
-                  <p>
-                    En el balance de biomasa, D aparece con signo negativo: D·X. Cuando se sustituye D = D̂ + D':
-                  </p>
-                  <div class="deriv-block">
-                    <div class="deriv-step">
-                      <span class="deriv-label">Término D en f₁</span>
-                      <span class="deriv-eq">−D·X = −(D&#770; + D')(X&#770; + X') = <span class="cancel">&minus;D&#770;X&#770;</span> &minus; D&#770;X' &minus; D'X&#770; &minus; <span class="cancel">D'X'</span></span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">Contribución a X'</span>
-                      <span class="deriv-eq">El término −D&#770;X' ya está incluido en a₁₁ (que es cero porque μ(S&#770;)=D&#770;).</span>
-                    </div>
-                    <div class="deriv-step deriv-result">
-                      <span class="deriv-label">Contribución a D'</span>
-                      <span class="deriv-eq">
-                        −D'·X&#770; &nbsp;⟹&nbsp; b₁ = <span class="key-term">−X̂</span>
-                      </span>
-                    </div>
-                  </div>
-                  <p>
-                    Interpretación: un pulso positivo de dilución (D' &gt; 0) arrastra una cantidad −X̂·D' de biomasa por hora hacia el efluente. Cuanto mayor la biomasa nominal X̂, más sensible es este balance a cambios en D. El signo negativo es estructural: aumentar D siempre perjudica a X en primer orden.
-                  </p>
-                </article>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h2>Volumen y caudales</h2>
+              <p>Evolución de V (L), F (L/h) y D (h<sup>-1</sup>) en el tiempo.</p>
+            </div>
+            <div id="volume-plot" class="chart-plot chart-plot-sm"></div>
+          </div>
 
-                <article class="teaching-card">
-                  <h3>D' en el balance de sustrato: por qué b₂ = Sᵣ − Ŝ</h3>
-                  <p>
-                    En el balance de sustrato, D aparece dos veces: una vez multiplicando Sᵣ (entrada) y otra multiplicando S (salida). Sustituyendo D = D̂ + D' y S = Ŝ + S':
-                  </p>
-                  <div class="deriv-block">
-                    <div class="deriv-step">
-                      <span class="deriv-label">Término D en f₂</span>
-                      <span class="deriv-eq">D(S<sub>r</sub>&minus;S) = (D&#770;+D')(S<sub>r</sub>&minus;S&#770;&minus;S')</span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">Expandir</span>
-                      <span class="deriv-eq">
-                        = <span class="cancel">D&#770;(S<sub>r</sub>&minus;S&#770;)</span> &minus; D&#770;S' + <span class="key-term">(S<sub>r</sub>&minus;S&#770;)D'</span> &minus; <span class="cancel">D'S'</span>
-                      </span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">Cancelar SS</span>
-                      <span class="deriv-eq">El término D&#770;(S<sub>r</sub>&minus;S&#770;) se cancela con &mu;(S&#770;)X&#770;/Y<sub>x/s</sub> (condición SS). D'S' es de orden 2 &rarr; despreciar.</span>
-                    </div>
-                    <div class="deriv-step deriv-result">
-                      <span class="deriv-label">Contribución a D'</span>
-                      <span class="deriv-eq">
-                        +(S<sub>r</sub>&minus;S&#770;)·D' &nbsp;⟹&nbsp; b₂ = <span class="key-term">Sᵣ − Ŝ</span>
-                      </span>
-                    </div>
-                  </div>
-                  <p>
-                    Interpretación: cuando Sᵣ &gt; Ŝ (la alimentación es más rica que el sustrato en el reactor, que es siempre el caso práctico), un aumento de D aporta sustrato neto. El efecto es proporcional a la diferencia de concentraciones Sᵣ − Ŝ: si la alimentación fuera igual al sustrato del reactor (Sᵣ = Ŝ), aumentar D no cambiaría S en primer orden.
-                  </p>
-                </article>
+        </div><!-- /charts-row-pair -->
 
-                <!-- ══ 7. Cómo D'=Kc·S' entra en A y forma Acl ══ -->
-                <div class="stability-divider"><span>El lazo cerrado: cómo D' = K<sub>c</sub>·S' modifica la jacobiana</span></div>
+        <!-- Control chart: own row, only visible when control is active -->
+        <div class="chart-card parameter-hidden" id="control-plot-card">
+          <div class="chart-header">
+            <h2 id="control-plot-title">Seguimiento de control</h2>
+            <p id="control-plot-description">Variable controlada vs. setpoint y accion del actuador.</p>
+          </div>
+          <div id="control-plot" class="chart-plot chart-plot-sm"></div>
+        </div>
 
-                <article class="teaching-card">
-                  <h3>Sustitución de la ley de control en las ecuaciones linealizadas</h3>
-                  <p>
-                    Con el controlador proporcional activo, D'(t) = K<sub>c</sub>·S'(t). Se sustituye directamente en los dos balances linealizados:
-                  </p>
-                  <div class="deriv-block">
-                    <div class="deriv-step deriv-highlight">
-                      <span class="deriv-label">Balance X' (lazo abierto)</span>
-                      <span class="deriv-eq">
-                        <span class="frac frac-inline"><span class="top">dX'</span><span class="bottom">dt</span></span>
-                        = a₁₂·S' + b₁·<strong>D'</strong>
-                      </span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">Sustituir D' = K<sub>c</sub>S'</span>
-                      <span class="deriv-eq">
-                        = a₁₂·S' + b₁·K<sub>c</sub>·S' = (a₁₂ + b₁K<sub>c</sub>)·S'
-                      </span>
-                    </div>
-                    <div class="deriv-step deriv-result">
-                      <span class="deriv-label">Entrada modificada</span>
-                      <span class="deriv-eq">
-                        a<sub>cl,12</sub> = a₁₂ + b₁K<sub>c</sub> =
-                        <span class="key-term">X&#770;&mu;'(S&#770;) &minus; X&#770;K<sub>c</sub></span>
-                        = X&#770;(&mu;'(S&#770;) &minus; K<sub>c</sub>)
-                      </span>
-                    </div>
-                  </div>
-                  <div class="deriv-block" style="margin-top:0.7rem">
-                    <div class="deriv-step deriv-highlight">
-                      <span class="deriv-label">Balance S' (lazo abierto)</span>
-                      <span class="deriv-eq">
-                        <span class="frac frac-inline"><span class="top">dS'</span><span class="bottom">dt</span></span>
-                        = a₂₁·X' + a₂₂·S' + b₂·<strong>D'</strong>
-                      </span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">Sustituir D' = K<sub>c</sub>S'</span>
-                      <span class="deriv-eq">
-                        = a₂₁·X' + a₂₂·S' + b₂·K<sub>c</sub>·S' = a₂₁·X' + (a₂₂ + b₂K<sub>c</sub>)·S'
-                      </span>
-                    </div>
-                    <div class="deriv-step deriv-result">
-                      <span class="deriv-label">Entrada modificada</span>
-                      <span class="deriv-eq">
-                        a<sub>cl,22</sub> = a₂₂ + b₂K<sub>c</sub> =
-                        <span class="key-term">&minus;D&#770; &minus; X&#770;&mu;'(S&#770;)/Y<sub>x/s</sub> + (S<sub>r</sub>&minus;S&#770;)K<sub>c</sub></span>
-                      </span>
-                    </div>
-                  </div>
-                  <div class="concept-box" style="margin-top:0.9rem">
-                    <strong>Qué cambia y qué no cambia:</strong><br>
-                    a<sub>cl,11</sub> = a₁₁ = 0 &nbsp;(sin cambio: la biomasa no se realimenta directamente)<br>
-                    a<sub>cl,21</sub> = a₂₁ = −D̂/Yₓₛ &nbsp;(sin cambio: el sustrato responde igual a X')<br>
-                    <strong>a<sub>cl,12</sub> = a₁₂ + b₁K<sub>c</sub></strong> &nbsp;(modificado: el controlador amplifica o reduce cómo X' responde a S')<br>
-                    <strong>a<sub>cl,22</sub> = a₂₂ + b₂K<sub>c</sub></strong> &nbsp;(modificado: el controlador cambia la autocorrección del sustrato)
-                  </div>
-                  <p>
-                    La razón por la que <em>solo</em> cambian las entradas de la columna de S' es que K = [0, K<sub>c</sub>]: el controlador solo realimenta S', no X'. Si se añadiera realimentación de biomasa, también cambiarían a<sub>cl,11</sub> y a<sub>cl,21</sub>.
-                  </p>
-                </article>
+      </div><!-- /main-content -->
 
-                <!-- ══ 8. Acl explícita ══ -->
-                <article class="teaching-card">
-                  <h3>A<sub>cl</sub> = A + B·K: la matriz completa de lazo cerrado</h3>
-                  <p>
-                    Reuniendo todo, la matriz de lazo cerrado tiene la misma estructura que A pero con dos entradas modificadas:
-                  </p>
-                  <div class="rk-block">
-                    <div style="font-weight:700; margin-bottom:0.4rem">A<sub>cl</sub> = A + B·K, con K = [0, K<sub>c</sub>]</div>
-                    <div>A<sub>cl</sub> = ⎡ 0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; X̂(μ'(Ŝ) − K<sub>c</sub>) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⎤</div>
-                    <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⎣ −D̂/Yₓₛ &nbsp;&nbsp;&nbsp;&nbsp; −D̂ − X̂μ'(Ŝ)/Yₓₛ + (Sᵣ−Ŝ)K<sub>c</sub> ⎦</div>
-                    <div style="margin-top:0.6rem; opacity:0.75; font-size:0.88em">
-                      El producto matricial B·K = ⎡−X̂⎤·[0, K<sub>c</sub>] = ⎡0, −X̂K<sub>c</sub>⎤
-                      <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⎣Sᵣ−Ŝ⎦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⎣0, (Sᵣ−Ŝ)K<sub>c</sub>⎦
-                    </div>
-                  </div>
-                  <p>
-                    Con K<sub>c</sub> &lt; 0 (necesario para estabilizar SS₂ de Haldane):
-                  </p>
-                  <div class="balance-table">
-                    <div class="balance-row">
-                      <span class="balance-mode">a<sub>cl,12</sub></span>
-                      <span class="balance-eq">X̂(μ'(Ŝ) − K<sub>c</sub>)</span>
-                      <span class="balance-note">
-                        En SS₂ de Haldane, μ'(Ŝ) &lt; 0. Restar K<sub>c</sub> &lt; 0 equivale a sumar |K<sub>c</sub>|, haciendo a<sub>cl,12</sub> menos negativo o incluso positivo. Eso cambia cómo X' responde a S'.
-                      </span>
-                    </div>
-                    <div class="balance-row">
-                      <span class="balance-mode">a<sub>cl,22</sub></span>
-                      <span class="balance-eq">a₂₂ + (Sᵣ−Ŝ)K<sub>c</sub></span>
-                      <span class="balance-note">
-                        a₂₂ era positivo en el estado inestable. El término (Sᵣ−Ŝ)K<sub>c</sub> es negativo cuando K<sub>c</sub> &lt; 0 y Sᵣ &gt; Ŝ. Si |K<sub>c</sub>| es suficientemente grande, a<sub>cl,22</sub> se vuelve negativo, haciendo tr(A<sub>cl</sub>) &lt; 0.
-                      </span>
-                    </div>
-                  </div>
-                </article>
+    </div><!-- /app-layout -->
 
-                <!-- ══ 9. Condición de estabilidad ══ -->
-                <div class="stability-divider"><span>Condición de estabilidad y eigenvalores</span></div>
+    <!-- ════════════════════════════════════════════════════════════
+         GUIDE SECTION
+         ════════════════════════════════════════════════════════════ -->
+    <section class="guide-section">
 
-                <article class="teaching-card">
-                  <h3>Condición de estabilidad: cuándo ambos eigenvalores son negativos</h3>
-                  <p>
-                    Para que A<sub>cl</sub> sea estable se necesitan tr(A<sub>cl</sub>) &lt; 0 y det(A<sub>cl</sub>) &gt; 0. Con a<sub>cl,11</sub> = 0 y a<sub>cl,21</sub> = −D̂/Yₓₛ:
-                  </p>
-                  <div class="deriv-block">
-                    <div class="deriv-step">
-                      <span class="deriv-label">tr(A<sub>cl</sub>)</span>
-                      <span class="deriv-eq">
-                        a<sub>cl,11</sub> + a<sub>cl,22</sub> = 0 + a₂₂ + (S<sub>r</sub>&minus;S&#770;)K<sub>c</sub> &lt; 0<br>
-                        ⟹ K<sub>c</sub> &lt;
-                        <span class="frac frac-inline"><span class="top">&minus;a₂₂</span><span class="bottom">S<sub>r</sub>&minus;S&#770;</span></span>
-                        =
-                        <span class="frac frac-inline"><span class="top">D&#770; + X&#770;&mu;'(S&#770;)/Y<sub>x/s</sub></span><span class="bottom">S<sub>r</sub>&minus;S&#770;</span></span>
-                      </span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">det(A<sub>cl</sub>)</span>
-                      <span class="deriv-eq">
-                        a<sub>cl,11</sub>·a<sub>cl,22</sub> &minus; a<sub>cl,12</sub>·a<sub>cl,21</sub>
-                        = 0 &minus; X&#770;(&mu;'(S&#770;)&minus;K<sub>c</sub>)·(&minus;D&#770;/Y<sub>x/s</sub>)
-                        = <span class="frac frac-inline"><span class="top">X&#770;D&#770;</span><span class="bottom">Y<sub>x/s</sub></span></span>(&mu;'(S&#770;)&minus;K<sub>c</sub>) &gt; 0
-                      </span>
-                    </div>
-                    <div class="deriv-step">
-                      <span class="deriv-label">Despejar K<sub>c</sub></span>
-                      <span class="deriv-eq">
-                        Como X&#770;D&#770;/Y<sub>x/s</sub> &gt; 0 siempre:
-                        &mu;'(S&#770;) &minus; K<sub>c</sub> &gt; 0
-                        ⟹ K<sub>c</sub> &lt; &mu;'(S&#770;)
-                      </span>
-                    </div>
-                    <div class="deriv-step deriv-result">
-                      <span class="deriv-label">Condición crítica</span>
-                      <span class="deriv-eq">
-                        K<sub>c</sub> &lt; &mu;'(S&#770;)
-                        &nbsp;&nbsp;[condición del determinante, más restrictiva en SS₂ de Haldane]
-                      </span>
-                    </div>
-                  </div>
-                  <p>
-                    En SS₂ de Haldane, μ'(Ŝ) &lt; 0, de modo que K<sub>c</sub> debe ser negativo y estar por debajo de ese umbral. La condición de la traza da un umbral menos negativo, por lo que es la condición del determinante la que fija el margen real de estabilidad.
-                  </p>
-                  <div class="concept-box">
-                    <strong>Ecuación característica de A<sub>cl</sub>:</strong><br>
-                    λ² − tr(A<sub>cl</sub>)·λ + det(A<sub>cl</sub>) = 0<br><br>
-                    Si discriminante Δ = tr² − 4·det &gt; 0 → dos eigenvalores reales (nodo).<br>
-                    Si Δ &lt; 0 → eigenvalores complejos conjugados (foco); la parte real es tr/2 &lt; 0 (estable).<br>
-                    Si Δ = 0 → nodo degenerado (caso límite).
-                  </div>
-                </article>
+      <div class="guide-banner" id="guide-banner" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="guide-panel">
+        <div class="guide-banner-main">
+          <span class="guide-kicker">Guía de interpretación</span>
+          <h2 class="guide-title">De los principios biologicos a las ecuaciones que mueven la simulacion</h2>
+          <p class="guide-copy">
+            Explora de dónde vienen las ecuaciones del modelo: qué significa μ,
+            cómo se construye un balance de masa para un biorreactor y qué representa
+            cada término en los balances de biomasa, sustrato, producto y volumen.
+          </p>
+          <div class="guide-topics">
+            <span class="guide-topic">Velocidad específica μ</span>
+            <span class="guide-topic">Tasa de dilución D</span>
+            <span class="guide-topic">Balances de masa</span>
+            <span class="guide-topic">Modos de cultivo</span>
+            <span class="guide-topic">Integracion numerica RK4</span>
+            <span class="guide-topic">Control P, I y D</span>
+          </div>
+        </div>
+        <div class="guide-banner-action">
+          <span class="guide-action-label">Abrir guía</span>
+          <svg class="guide-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+      </div>
 
-                <!-- ══ 10. Eigenvectores ══ -->
-                <article class="teaching-card">
-                  <h3>Eigenvectores: las direcciones en que el sistema se acerca al estado estacionario</h3>
-                  <p>
-                    Para cada eigenvalor λᵢ, el eigenvector vᵢ satisface (A<sub>cl</sub> − λᵢI)vᵢ = 0. Con a<sub>cl,11</sub> = 0, la primera fila da:
-                  </p>
-                  <div class="textbook-equation textbook-equation-compact">
-                    (0 − λᵢ)v<sub>X</sub> + a<sub>cl,12</sub>·v<sub>S</sub> = 0
-                    &nbsp;&nbsp;⟹&nbsp;&nbsp;
-                    <span class="frac"><span class="top">v<sub>S</sub></span><span class="bottom">v<sub>X</sub></span></span>
+      <div class="guide-panel" id="guide-panel" aria-hidden="true">
+        <div class="guide-panel-inner">
+          <section class="teaching-panel">
+
+            <article class="teaching-card equation-card">
+              <h3 id="equation-card-title">Ecuación de crecimiento: Monod</h3>
+              <div class="textbook-equation" id="equation-label">
+                &mu;(S) = <span class="frac"><span class="top">&mu;<sub>max</sub>S</span><span class="bottom">K<sub>s</sub> + S</span></span>
+              </div>
+              <p id="equation-description">
+                La velocidad específica de crecimiento aumenta con el sustrato y se aproxima a un máximo cuando el medio deja de ser limitante.
+              </p>
+              <div class="equation-system">
+                <div class="system-title" id="system-title">Balances del cultivo en lote</div>
+                <div class="textbook-equation" id="biomass-balance">
+                  <span class="derivative">dX/dt</span> = &mu;X
+                </div>
+                <div class="textbook-equation" id="substrate-balance">
+                  <span class="derivative">dS/dt</span> = &minus;<span class="frac"><span class="top">&mu;X</span><span class="bottom">Y<sub>x/s</sub></span></span>
+                </div>
+                <div class="textbook-equation" id="product-balance">
+                  <span class="derivative">dP/dt</span> = q<sub>p</sub>X
+                </div>
+                <div class="textbook-equation parameter-hidden" id="volume-balance">
+                  <span class="derivative">dV/dt</span> = F
+                </div>
+                <div class="textbook-equation" id="product-mode-equation">
+                  q<sub>p</sub> = &alpha;&mu;
+                </div>
+                <div class="textbook-equation parameter-hidden" id="control-error-equation">
+                  E(t) = S(t) - S&#770;
+                </div>
+                <div class="textbook-equation parameter-hidden" id="control-law-equation">
+                  D(t) = D&#770; + K<sub>c</sub>E(t)
+                </div>
+              </div>
+            </article>
+
+            <article class="teaching-card">
+              <h3>¿Qué es μ, la velocidad específica de crecimiento?</h3>
+              <p>
+                <span class="inline-math">&mu;</span> tiene unidades de <span class="inline-math">h<sup>&minus;1</sup></span>. El calificativo <em>específica</em> significa que está normalizada por la biomasa presente: el producto <span class="inline-math">&mu; &middot; X</span> da la velocidad volumétrica real de producción de células
+                <span class="inline-equation">(<span class="frac frac-inline"><span class="top">g<sub>X</sub></span><span class="bottom">L &middot; h</span></span>)</span>.
+                Si duplicas la biomasa con la misma <span class="inline-math">&mu;</span>, el cultivo crece el doble de rápido en conjunto, pero cada célula trabaja igual.
+              </p>
+              <div class="concept-box">
+                <strong class="inline-math">&mu;<sub>max</sub></strong> &mdash; velocidad máxima cuando el sustrato es abundante
+                (<span class="inline-math">S &gg; K<sub>s</sub></span>).<br>
+                <strong class="inline-math">K<sub>s</sub></strong> &mdash; concentración de sustrato a la que
+                <span class="inline-math">&mu; = &mu;<sub>max</sub> / 2</span>.
+                Cuanto menor <span class="inline-math">K<sub>s</sub></span>, mayor afinidad del microorganismo por el sustrato.
+              </div>
+              <p>
+                Monod captura la <em>saturación cinética</em>: a <span class="inline-math">S</span> bajo,
+                <span class="inline-equation">&mu; &asymp; <span class="frac frac-inline"><span class="top">&mu;<sub>max</sub></span><span class="bottom">K<sub>s</sub></span></span> &middot; S</span>
+                y el crecimiento es casi proporcional a <span class="inline-math">S</span>; a <span class="inline-math">S</span> alto,
+                <span class="inline-math">&mu; &rarr; &mu;<sub>max</sub></span> y añadir más sustrato no acelera el crecimiento.
+                Los modelos de Haldane e inhibición por producto extienden esta idea cuando el sustrato en exceso o el producto acumulado perjudican al microorganismo.
+              </p>
+            </article>
+
+            <article class="teaching-card">
+              <h3>El balance de masa: principio general</h3>
+              <p>
+                Todo modelo dinámico de un biorreactor parte de la conservación de masa aplicada a un volumen de control bien mezclado:
+              </p>
+              <div class="concept-box concept-box-equation">
+                Acumulación = Entrada &minus; Salida + Generación por reacción
+              </div>
+              <p>
+                <strong>Acumulación</strong> es
+                <span class="inline-equation"><span class="frac frac-inline"><span class="top">d(C &middot; V)</span><span class="bottom">dt</span></span></span>.
+                Cuando <span class="inline-math">V</span> es constante se simplifica a
+                <span class="inline-equation"><span class="frac frac-inline"><span class="top">dC</span><span class="bottom">dt</span></span></span>.
+                En lote alimentado <span class="inline-math">V</span> crece con el tiempo, por lo que expandir
+                <span class="inline-equation"><span class="frac frac-inline"><span class="top">d(C &middot; V)</span><span class="bottom">dt</span></span></span>
+                introduce un término proporcional a <span class="inline-equation"><span class="frac frac-inline"><span class="top">F</span><span class="bottom">V</span></span></span> que actúa como dilución de la concentración, incluso sin efluente.
+              </p>
+              <p>
+                <strong>Entrada&nbsp;/&nbsp;Salida</strong>: en lote no hay flujos; en lote alimentado solo hay entrada estéril; en continuo entran y salen caudales iguales.
+              </p>
+              <p>
+                <strong>Generación</strong>: actividad biológica — crecimiento, consumo de sustrato y síntesis de metabolitos. La forma cinética de este término es lo que distingue cada modelo.
+              </p>
+            </article>
+
+            <article class="teaching-card">
+              <h3>La tasa de dilución D</h3>
+              <p>
+                La tasa de dilución cuantifica qué fracción del volumen del reactor se renueva por unidad de tiempo:
+              </p>
+              <div class="textbook-equation textbook-equation-compact">
+                D = <span class="frac"><span class="top">F</span><span class="bottom">V</span></span>
+                &nbsp; <span style="font-size:0.65em; font-weight:400; opacity:0.7">(h<sup>&minus;1</sup>)</span>
+              </div>
+              <p>
+                Su interpretación y comportamiento difieren según el modo de cultivo:
+              </p>
+              <div class="balance-table">
+                <div class="balance-row">
+                  <span class="balance-mode">Lote</span>
+                  <span class="balance-eq">D = 0</span>
+                  <span class="balance-note">No hay flujos. Los balances no incluyen término de dilución.</span>
+                </div>
+                <div class="balance-row">
+                  <span class="balance-mode">Lote alimentado</span>
+                  <span class="balance-eq">D(t) = <span class="frac frac-inline"><span class="top">F</span><span class="bottom">V(t)</span></span></span>
+                  <span class="balance-note">
+                    <span class="inline-math">D</span> varía con el tiempo. Si <span class="inline-math">F</span> es constante y <span class="inline-math">V</span> crece,
+                    <span class="inline-math">D</span> disminuye progresivamente.
+                  </span>
+                </div>
+                <div class="balance-row">
+                  <span class="balance-mode">Continuo (quimiostato)</span>
+                  <span class="balance-eq">D = <span class="frac frac-inline"><span class="top">F</span><span class="bottom">V</span></span> = cte.</span>
+                  <span class="balance-note">
+                    <span class="inline-math">V</span> se mantiene fijo porque <span class="inline-math">F<sub>in</sub> = F<sub>out</sub></span>. El operador controla <span class="inline-math">D</span> directamente.
+                    <strong>Estado estacionario:</strong> cuando <span class="inline-math">D = &mu;</span>, la biomasa se mantiene constante.
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            <article class="teaching-card">
+              <h3>Balance de biomasa</h3>
+              <div class="balance-table">
+                <div class="balance-row">
+                  <span class="balance-mode">Lote</span>
+                  <span class="balance-eq"><span class="frac frac-inline"><span class="top">dX</span><span class="bottom">dt</span></span> = &mu;X</span>
+                  <span class="balance-note">Sin flujos. La biomasa solo crece mientras haya sustrato.</span>
+                </div>
+                <div class="balance-row">
+                  <span class="balance-mode">Lote alimentado</span>
+                  <span class="balance-eq"><span class="frac frac-inline"><span class="top">dX</span><span class="bottom">dt</span></span> = <span style="white-space:nowrap">(&mu; &minus; D(t))X</span></span>
+                  <span class="balance-note">El término &minus;D(t)X proviene de expandir d(XV)/dt: al crecer V, parte de X se diluye aunque no exista efluente.</span>
+                </div>
+                <div class="balance-row">
+                  <span class="balance-mode">Continuo</span>
+                  <span class="balance-eq"><span class="frac frac-inline"><span class="top">dX</span><span class="bottom">dt</span></span> = (&mu; &minus; D)X</span>
+                  <span class="balance-note">D es constante. Si D &gt; &mu; la biomasa declina hasta desaparecer (washout).</span>
+                </div>
+                <div class="balance-row">
+                  <span class="balance-mode">Con muerte celular</span>
+                  <span class="balance-eq"><span class="frac frac-inline"><span class="top">dX</span><span class="bottom">dt</span></span> = (&mu; &minus; k<sub>d</sub> &minus; D)X</span>
+                  <span class="balance-note">k<sub>d</sub> actúa como una dilución interna adicional.</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="teaching-card">
+              <h3>Balance de sustrato y rendimiento</h3>
+              <p>
+                El rendimiento biomasa–sustrato <span class="inline-math">Y<sub>x/s</sub></span> indica cuánta biomasa se produce por gramo de sustrato consumido. La velocidad específica de consumo es:
+              </p>
+              <div class="textbook-equation textbook-equation-compact">
+                q<sub>s</sub> = <span class="frac"><span class="top">&mu;</span><span class="bottom">Y<sub>x/s</sub></span></span>
+              </div>
+              <div class="balance-table">
+                <div class="balance-row">
+                  <span class="balance-mode">Lote</span>
+                  <span class="balance-eq"><span class="frac frac-inline"><span class="top">dS</span><span class="bottom">dt</span></span> = &minus;<span class="frac frac-inline"><span class="top">&mu;X</span><span class="bottom">Y<sub>x/s</sub></span></span></span>
+                  <span class="balance-note">Solo consumo. S únicamente decrece, hasta agotarse.</span>
+                </div>
+                <div class="balance-row">
+                  <span class="balance-mode">Lote alimentado</span>
+                  <span class="balance-eq"><span class="frac frac-inline"><span class="top">dS</span><span class="bottom">dt</span></span> = D(t)(S<sub>r</sub> &minus; S) &minus; <span class="frac frac-inline"><span class="top">&mu;X</span><span class="bottom">Y<sub>x/s</sub></span></span></span>
+                  <span class="balance-note">S<sub>r</sub> es la concentración de sustrato en la alimentación.</span>
+                </div>
+                <div class="balance-row">
+                  <span class="balance-mode">Continuo</span>
+                  <span class="balance-eq"><span class="frac frac-inline"><span class="top">dS</span><span class="bottom">dt</span></span> = D(S<sub>r</sub> &minus; S) &minus; <span class="frac frac-inline"><span class="top">&mu;X</span><span class="bottom">Y<sub>x/s</sub></span></span></span>
+                  <span class="balance-note">En estado estacionario el sustrato residual S se mantiene constante.</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="teaching-card">
+              <h3>Balance de producto: Luedeking–Piret</h3>
+              <div class="textbook-equation textbook-equation-compact">
+                q<sub>p</sub> = &alpha;&mu; + &beta;
+              </div>
+              <div class="concept-box">
+                <strong class="inline-math">&alpha;</strong> — coeficiente asociado al crecimiento.<br><br>
+                <strong class="inline-math">&beta;</strong> — coeficiente no asociado al crecimiento. Las células siguen produciendo aunque estén en reposo.
+              </div>
+              <div class="balance-table">
+                <div class="balance-row">
+                  <span class="balance-mode">Lote</span>
+                  <span class="balance-eq"><span class="frac frac-inline"><span class="top">dP</span><span class="bottom">dt</span></span> = q<sub>p</sub>X</span>
+                  <span class="balance-note">El producto solo se acumula; no hay salida.</span>
+                </div>
+                <div class="balance-row">
+                  <span class="balance-mode">Lote alimentado</span>
+                  <span class="balance-eq"><span class="frac frac-inline"><span class="top">dP</span><span class="bottom">dt</span></span> = q<sub>p</sub>X &minus; D(t)P</span>
+                  <span class="balance-note">La concentración de producto cae por dilución al aumentar V.</span>
+                </div>
+                <div class="balance-row">
+                  <span class="balance-mode">Continuo</span>
+                  <span class="balance-eq"><span class="frac frac-inline"><span class="top">dP</span><span class="bottom">dt</span></span> = q<sub>p</sub>X &minus; DP</span>
+                  <span class="balance-note">En estado estacionario, q<sub>p</sub>X = DP.</span>
+                </div>
+              </div>
+            </article>
+
+            <div class="teaching-divider">
+              <span>Cómo funciona la simulación numérica</span>
+            </div>
+
+            <article class="teaching-card">
+              <h3>¿Qué significa la simulación?</h3>
+              <p>
+                El sistema de ecuaciones diferenciales acopladas no tiene solución analítica cerrada cuando <span class="inline-math">&mu;</span> depende de <span class="inline-math">S</span> de forma no lineal.
+                La app parte de las condiciones iniciales
+                <span class="inline-math">X<sub>0</sub></span>, <span class="inline-math">S<sub>0</sub></span> y <span class="inline-math">P<sub>0</sub></span>
+                y avanza el sistema discretizado en pequeños pasos <span class="inline-math">&Delta;t</span>.
+              </p>
+              <p>
+                Cambiar un parámetro modifica la pendiente local del sistema en cada punto: por eso todas las curvas responden simultáneamente al mover un control.
+              </p>
+            </article>
+
+            <article class="teaching-card">
+              <h3>Integración numérica: Runge-Kutta de 4.º orden</h3>
+              <p>
+                Runge-Kutta de cuarto orden evalúa <strong>cuatro pendientes</strong> dentro del mismo intervalo y las combina con pesos óptimos:
+              </p>
+              <div class="rk-block">
+                <div>k<sub>1</sub> = &Delta;t &middot; f(t<sub>n</sub>,&thinsp; y<sub>n</sub>) &nbsp;&mdash;&nbsp; pendiente al inicio</div>
+                <div>k<sub>2</sub> = &Delta;t &middot; f(t<sub>n</sub> + &Delta;t/2,&thinsp; y<sub>n</sub> + k<sub>1</sub>/2) &nbsp;&mdash;&nbsp; primer punto medio</div>
+                <div>k<sub>3</sub> = &Delta;t &middot; f(t<sub>n</sub> + &Delta;t/2,&thinsp; y<sub>n</sub> + k<sub>2</sub>/2) &nbsp;&mdash;&nbsp; segundo punto medio</div>
+                <div>k<sub>4</sub> = &Delta;t &middot; f(t<sub>n</sub> + &Delta;t,&thinsp; y<sub>n</sub> + k<sub>3</sub>) &nbsp;&mdash;&nbsp; pendiente al final</div>
+              </div>
+              <div class="textbook-equation textbook-equation-compact" style="margin-top:0.2rem;">
+                y<sub>n+1</sub> = y<sub>n</sub> +
+                <span class="frac"><span class="top">k<sub>1</sub> + 2k<sub>2</sub> + 2k<sub>3</sub> + k<sub>4</sub></span><span class="bottom">6</span></span>
+              </div>
+              <p>
+                El vector de estado <span class="inline-math">y = [X, S, P]</span> avanza con error global de
+                <span class="inline-math">O(&Delta;t<sup>4</sup>)</span>.
+              </p>
+            </article>
+
+          </section>
+        </div>
+      </div>
+
+    </section><!-- /guide-section -->
+
+    <!-- ════════════════════════════════════════════════════════════
+         STABILITY ANALYSIS SECTION
+         ════════════════════════════════════════════════════════════ -->
+    <section class="stability-section" id="stability-section">
+
+      <div class="stability-banner" id="stability-banner" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="stability-panel">
+        <div class="stability-banner-main">
+          <span class="stability-kicker">Análisis de estabilidad</span>
+          <h2 class="stability-title">Linealización, eigenvalores y control en lazo cerrado</h2>
+          <p class="stability-copy">
+            Desarrolla paso a paso los cálculos del libro: linealización del quimiostato alrededor del estado estacionario,
+            matriz jacobiana A y vector de entrada B, eigenvalores de lazo abierto y de lazo cerrado A<sub>cl</sub> = A + BK,
+            y la condición explícita sobre K<sub>c</sub> que garantiza la estabilidad.
+          </p>
+          <div class="stability-topics">
+            <span class="stability-topic">Variables de desviación</span>
+            <span class="stability-topic">Jacobiano A, vector B</span>
+            <span class="stability-topic">Eigenvalores λ₁, λ₂</span>
+            <span class="stability-topic">Lazo cerrado A<sub>cl</sub></span>
+            <span class="stability-topic">Condición de estabilidad K<sub>c</sub></span>
+            <span class="stability-topic">Eigenvectores</span>
+          </div>
+        </div>
+        <div class="stability-banner-action">
+          <span>Abrir análisis</span>
+          <svg class="stability-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stability-panel" id="stability-panel" aria-hidden="true">
+        <div class="stability-panel-inner">
+
+          <div class="stability-live-card" id="stability-live-card">
+            <h3>Resultados para los parámetros actuales</h3>
+            <div id="stability-live-content">
+              <p class="stability-no-control">
+                Activa el modo continuo con cinética de Monod o Haldane para ver los cálculos en tiempo real.
+              </p>
+            </div>
+          </div>
+
+          <section class="teaching-panel">
+
+            <article class="teaching-card">
+              <h3>El sistema no lineal: punto de partida</h3>
+              <p>
+                Los balances del quimiostato con dilución variable son un sistema de dos EDOs acopladas. Escrito en función de las dos variables de estado X y S, con D(t) como entrada:
+              </p>
+              <div class="textbook-equation">
+                f<sub>1</sub>(X,S,D) =
+                <span class="frac"><span class="top">dX</span><span class="bottom">dt</span></span>
+                = (&mu;(S) &minus; D)X
+              </div>
+              <div class="textbook-equation">
+                f<sub>2</sub>(X,S,D) =
+                <span class="frac"><span class="top">dS</span><span class="bottom">dt</span></span>
+                = D(S<sub>r</sub> &minus; S) &minus;
+                <span class="frac"><span class="top">&mu;(S)X</span><span class="bottom">Y<sub>x/s</sub></span></span>
+              </div>
+              <p>
+                La no linealidad viene del producto μ(S)·X y del producto D·S. No existe solución analítica cerrada cuando μ(S) es no lineal. Sin embargo, cerca de cualquier punto de operación estacionario se puede sustituir el sistema por uno lineal, que sí tiene solución exacta.
+              </p>
+            </article>
+
+            <article class="teaching-card">
+              <h3>Variables de desviación: reescribir el sistema alrededor de (X̂, Ŝ, D̂)</h3>
+              <p>
+                Sea (X̂, Ŝ, D̂) el estado estacionario de interés. Se cumple que f₁(X̂, Ŝ, D̂) = 0 y f₂(X̂, Ŝ, D̂) = 0, es decir:
+              </p>
+              <div class="rk-block">
+                <div>(&mu;(S&#770;) &minus; D&#770;)X&#770; = 0 &nbsp;&rArr;&nbsp; <strong>&mu;(S&#770;) = D&#770;</strong></div>
+                <div>D&#770;(S<sub>r</sub> &minus; S&#770;) &minus; &mu;(S&#770;)X&#770;/Y<sub>x/s</sub> = 0 &nbsp;&rArr;&nbsp; <strong>X&#770; = (S<sub>r</sub> &minus; S&#770;)Y<sub>x/s</sub></strong></div>
+              </div>
+              <div class="textbook-equation textbook-equation-compact">
+                X = X&#770; + X'&nbsp;&nbsp;&nbsp;
+                S = S&#770; + S'&nbsp;&nbsp;&nbsp;
+                D = D&#770; + D'
+              </div>
+              <div class="concept-box">
+                La ley de control proporcional en variables de desviación es simplemente<br>
+                D'(t) = K<sub>c</sub>·S'(t) &nbsp;⟺&nbsp; D(t) = D&#770; + K<sub>c</sub>(S(t) &minus; S&#770;)
+              </div>
+            </article>
+
+            <div class="stability-divider"><span>Linealización del balance de biomasa</span></div>
+
+            <article class="teaching-card">
+              <h3>Balance de biomasa: resultado de la linealización</h3>
+              <div class="deriv-block">
+                <div class="deriv-step deriv-result">
+                  <span class="deriv-label">Resultado</span>
+                  <span class="deriv-eq">
+                    <span class="frac frac-inline"><span class="top">dX'</span><span class="bottom">dt</span></span>
+                    = <span class="key-term">X&#770;&mu;'(S&#770;)</span>·S'
+                    <span class="key-term">&minus; X&#770;</span>·D'
+                  </span>
+                </div>
+              </div>
+              <p>
+                El coeficiente de S' es <span class="inline-box">a₁₂ = X̂·μ'(Ŝ)</span> y el de D' es <span class="inline-box">b₁ = −X̂</span>. El coeficiente de X' es cero: la biomasa no se autoregula directamente.
+              </p>
+            </article>
+
+            <div class="stability-divider"><span>Linealización del balance de sustrato</span></div>
+
+            <article class="teaching-card">
+              <h3>Balance de sustrato: resultado de la linealización</h3>
+              <div class="deriv-block">
+                <div class="deriv-step deriv-result">
+                  <span class="deriv-label">Resultado</span>
+                  <span class="deriv-eq">
+                    <span class="frac frac-inline"><span class="top">dS'</span><span class="bottom">dt</span></span>
                     =
-                    <span class="frac"><span class="top">λᵢ</span><span class="bottom">a<sub>cl,12</sub></span></span>
-                  </div>
-                  <p>
-                    Fijando v<sub>X</sub> = 1, el eigenvector es vᵢ = [1, λᵢ/a<sub>cl,12</sub>]ᵀ. El cociente λ/a<sub>cl,12</sub> indica cuánto varía S' por cada unidad de X': determina la <em>pendiente de convergencia</em> en el plano de fases (X', S').
-                  </p>
-                  <div class="balance-table">
-                    <div class="balance-row">
-                      <span class="balance-mode">Modo lento (|λ| pequeño)</span>
-                      <span class="balance-eq">τ = 1/|λ₁|</span>
-                      <span class="balance-note">Domina a tiempos largos. La componente de S' en este eigenvector indica cuánto varía el sustrato cuando la biomasa se desvía por unidad.</span>
-                    </div>
-                    <div class="balance-row">
-                      <span class="balance-mode">Modo rápido (|λ| grande)</span>
-                      <span class="balance-eq">τ = 1/|λ₂|</span>
-                      <span class="balance-note">Se amortigua antes. En lazo cerrado, este modo corresponde al reequilibrio del sustrato activado por la acción del controlador.</span>
-                    </div>
-                  </div>
-                  <p>
-                    La solución general al sistema linealizado es una combinación lineal de ambos modos:
-                  </p>
-                  <div class="textbook-equation textbook-equation-compact">
-                    [X'(t), S'(t)]<sup>T</sup> = c₁·e<sup>λ₁t</sup>·v₁ + c₂·e<sup>λ₂t</sup>·v₂
-                  </div>
-                  <p>
-                    Los coeficientes c₁ y c₂ se determinan por las condiciones iniciales [X'(0), S'(0)]. Si ambos λ son negativos, ambos términos decaen con el tiempo y el sistema converge a (X̂, Ŝ).
-                  </p>
-                </article>
+                    <span class="key-term">&minus;<span class="frac frac-inline"><span class="top">D&#770;</span><span class="bottom">Y<sub>x/s</sub></span></span></span>·X'
+                    +
+                    <span class="key-term">(&minus;D&#770; &minus; <span class="frac frac-inline"><span class="top">X&#770;&mu;'(S&#770;)</span><span class="bottom">Y<sub>x/s</sub></span></span>)</span>·S'
+                    +
+                    <span class="key-term">(S<sub>r</sub>&minus;S&#770;)</span>·D'
+                  </span>
+                </div>
+              </div>
+              <p>
+                Los coeficientes son <span class="inline-box">a₂₁ = −D̂/Yₓ/ₛ</span>,
+                <span class="inline-box">a₂₂ = −D̂ − X̂μ'(Ŝ)/Yₓ/ₛ</span> y
+                <span class="inline-box">b₂ = Sᵣ − Ŝ</span>.
+              </p>
+            </article>
 
-              </section><!-- /teaching-panel -->
-            </div><!-- /stability-panel-inner -->
-          </div><!-- /stability-panel -->
+            <div class="stability-divider"><span>La jacobiana en forma matricial</span></div>
 
-        </section><!-- /stability-section -->
+            <article class="teaching-card">
+              <h3>El sistema linealizado: forma matricial</h3>
+              <div class="rk-block">
+                <div style="font-weight:700; margin-bottom:0.3rem">Matriz A (jacobiana del sistema en lazo abierto):</div>
+                <div>A = ⎡ a₁₁  a₁₂ ⎤ = ⎡      0           X̂·μ'(Ŝ)         ⎤</div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;⎣ a₂₁  a₂₂ ⎦ &nbsp;&nbsp;⎣ −D̂/Yₓₛ   −D̂ − X̂·μ'(Ŝ)/Yₓₛ ⎦</div>
+                <div style="margin-top:0.5rem; font-weight:700">Vector B:</div>
+                <div>B = ⎡ b₁ ⎤ = ⎡   −X̂    ⎤</div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;⎣ b₂ ⎦ &nbsp;&nbsp;⎣ Sᵣ − Ŝ ⎦</div>
+              </div>
+              <div class="concept-box">
+                <strong>Por qué a₁₁ = 0 siempre:</strong> en el balance de biomasa, ∂f₁/∂X evaluada en el SS es μ(Ŝ) − D̂ = 0.<br><br>
+                <strong>Por qué a₂₁ &lt; 0 siempre:</strong> más biomasa consume más sustrato, reduciendo la tasa de cambio de S.
+              </div>
+            </article>
 
-      </section>
-    </main>
-  </div>
+            <div class="stability-divider"><span>El lazo cerrado: cómo D' = K<sub>c</sub>·S' modifica la jacobiana</span></div>
 
+            <article class="teaching-card">
+              <h3>A<sub>cl</sub> = A + B·K: la matriz completa de lazo cerrado</h3>
+              <div class="rk-block">
+                <div style="font-weight:700; margin-bottom:0.4rem">A<sub>cl</sub> = A + B·K, con K = [0, K<sub>c</sub>]</div>
+                <div>a<sub>cl,12</sub> = a₁₂ + b₁K<sub>c</sub> = X̂(μ'(Ŝ) − K<sub>c</sub>)</div>
+                <div>a<sub>cl,22</sub> = a₂₂ + b₂K<sub>c</sub> = −D̂ − X̂μ'(Ŝ)/Yₓₛ + (Sᵣ−Ŝ)K<sub>c</sub></div>
+              </div>
+            </article>
+
+            <div class="stability-divider"><span>Condición de estabilidad y eigenvalores</span></div>
+
+            <article class="teaching-card">
+              <h3>Condición de estabilidad: cuándo ambos eigenvalores son negativos</h3>
+              <p>
+                Para que A<sub>cl</sub> sea estable se necesitan tr(A<sub>cl</sub>) &lt; 0 y det(A<sub>cl</sub>) &gt; 0:
+              </p>
+              <div class="deriv-block">
+                <div class="deriv-step">
+                  <span class="deriv-label">tr &lt; 0</span>
+                  <span class="deriv-eq">K<sub>c</sub> &lt; <span class="frac frac-inline"><span class="top">&minus;a₂₂</span><span class="bottom">S<sub>r</sub>&minus;S&#770;</span></span></span>
+                </div>
+                <div class="deriv-step deriv-result">
+                  <span class="deriv-label">det &gt; 0</span>
+                  <span class="deriv-eq">K<sub>c</sub> &lt; &mu;'(S&#770;) &nbsp;[más restrictiva en SS₂ de Haldane]</span>
+                </div>
+              </div>
+              <div class="concept-box">
+                <strong>Ecuación característica de A<sub>cl</sub>:</strong><br>
+                λ² − tr(A<sub>cl</sub>)·λ + det(A<sub>cl</sub>) = 0<br><br>
+                Si Δ = tr² − 4·det &gt; 0 → dos eigenvalores reales (nodo).<br>
+                Si Δ &lt; 0 → eigenvalores complejos conjugados (foco); la parte real es tr/2.
+              </div>
+            </article>
+
+            <article class="teaching-card">
+              <h3>Eigenvectores: las direcciones de convergencia</h3>
+              <p>
+                Para cada eigenvalor λᵢ, el eigenvector vᵢ satisface (A<sub>cl</sub> − λᵢI)vᵢ = 0. Con a<sub>cl,11</sub> = 0:
+              </p>
+              <div class="textbook-equation textbook-equation-compact">
+                <span class="frac"><span class="top">v<sub>S</sub></span><span class="bottom">v<sub>X</sub></span></span>
+                =
+                <span class="frac"><span class="top">λᵢ</span><span class="bottom">a<sub>cl,12</sub></span></span>
+              </div>
+              <p>
+                La solución general al sistema linealizado es:
+              </p>
+              <div class="textbook-equation textbook-equation-compact">
+                [X'(t), S'(t)]<sup>T</sup> = c₁·e<sup>λ₁t</sup>·v₁ + c₂·e<sup>λ₂t</sup>·v₂
+              </div>
+              <p>
+                Si ambos λ son negativos, ambos términos decaen y el sistema converge a (X̂, Ŝ).
+              </p>
+            </article>
+
+          </section>
+        </div>
+      </div>
+
+    </section><!-- /stability-section -->
+
+  </div><!-- /page-shell -->
+
+  <!-- ════════════════════════════════════════════════════════════
+       FOOTER — HostCell brand identity, do not modify
+       ════════════════════════════════════════════════════════════ -->
   <footer class="hc-footer">
     <div class="hc-footer-inner">
       <div class="hc-footer-suite">

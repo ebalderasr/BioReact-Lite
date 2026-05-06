@@ -1346,3 +1346,71 @@ initPyodideApp().catch((error) => {
       "La app no pudo cargar el runtime de Python. Revisa el acceso a la red o ejecuta desde un servidor local.";
   }
 });
+
+// ── Mode chips: segmented culture-mode selector ───────────────────────────────
+(function () {
+  const chips  = document.querySelectorAll(".mode-chip");
+  const select = document.getElementById("culture_mode");
+  if (!select) return;
+
+  function syncChips(mode) {
+    chips.forEach((chip) => chip.classList.toggle("active", chip.dataset.mode === mode));
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      select.value = chip.dataset.mode;
+      syncChips(chip.dataset.mode);
+      select.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
+
+  // keep chips in sync if the select is ever changed programmatically
+  select.addEventListener("input", () => syncChips(select.value));
+
+  syncChips(select.value);
+})();
+
+// ── Accordion sections ────────────────────────────────────────────────────────
+(function () {
+  document.querySelectorAll(".acc-section").forEach((section) => {
+    const btn = section.querySelector(".acc-header");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      if (section.classList.contains("acc-disabled")) return;
+      const willOpen = !section.classList.contains("open");
+      section.classList.toggle("open", willOpen);
+      btn.setAttribute("aria-expanded", willOpen);
+    });
+  });
+})();
+
+// ── Control accordion: enable/disable based on chemostat + control scheme ─────
+function syncControlAccordion() {
+  const mode          = document.getElementById("culture_mode").value;
+  const controlScheme = document.getElementById("control_mode").value;
+  const isEnabled     = mode === "continuous" && controlScheme !== "off";
+  const acc           = document.querySelector('[data-acc-id="control"]');
+  if (!acc) return;
+
+  const wasDisabled = acc.classList.contains("acc-disabled");
+  acc.classList.toggle("acc-disabled", !isEnabled);
+
+  if (!isEnabled && acc.classList.contains("open")) {
+    acc.classList.remove("open");
+    const btn = acc.querySelector(".acc-header");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
+  // Auto-open when control becomes enabled for the first time
+  if (isEnabled && wasDisabled) {
+    acc.classList.add("open");
+    const btn = acc.querySelector(".acc-header");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+  }
+}
+
+document.getElementById("culture_mode").addEventListener("input", syncControlAccordion);
+document.getElementById("control_mode").addEventListener("input", syncControlAccordion);
+// Initial state (runs after all existing listeners are attached)
+setTimeout(syncControlAccordion, 0);
