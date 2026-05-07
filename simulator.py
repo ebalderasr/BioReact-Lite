@@ -302,9 +302,8 @@ class Controller:
         return params.get("control_timing", "pre_step")
 
     def initialize(self, state: SimulationState, measured: float, params: dict) -> ControlMemory:
-        if self.timing(params) == "post_step":
-            return ControlMemory(integral=0.0, prev_error=0.0)
-        return ControlMemory(integral=0.0, prev_error=measured - params.get("control_setpoint", 0.0))
+        init_error = measured - params.get("control_setpoint", 0.0)
+        return ControlMemory(integral=0.0, prev_error=init_error)
 
     def output(self, measured: float, memory: ControlMemory, params: dict, base_command: float | None) -> ControlTelemetry:
         command = base_command
@@ -758,7 +757,7 @@ def simulate(params: dict) -> dict:
         i_terms.append(active_terms.i_term)
         d_terms.append(active_terms.d_term)
 
-        if depletion_time is None and state.s <= max(0.02 * params["S0"], 0.05):
+        if mode != "continuous" and depletion_time is None and state.s <= max(0.02 * params["S0"], 0.05):
             depletion_time = current_time
 
     return {

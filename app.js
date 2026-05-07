@@ -486,8 +486,12 @@ function updateInsight(summary, params) {
       message = `El lazo cerrado usa ${controlMeta.label} sobre ${actuator.variable}(t) para regular ${variable.label}. La simulacion parte de ${fmt(initialActuator, 3, actuator.unit)} y termina en ${fmt(summary.final_actuator, 3, actuator.unit)}.`;
     }
   } else if (culture_mode === "continuous") {
-    if (params.D >= mu_max * 0.9) {
-      message = `La tasa de dilución está cerca del lavado (D ≈ μmax). Si D supera μ, la biomasa tenderá a cero.`;
+    const mu_max_eff = growth_model === "haldane" && params.Ki > 0
+      ? mu_max / (1 + 2 * Math.sqrt(params.Ks / params.Ki))
+      : mu_max;
+    if (params.D >= mu_max_eff * 0.9) {
+      const label = growth_model === "haldane" ? "μmax efectiva (Haldane)" : "μmax";
+      message = `La tasa de dilución está cerca del lavado (D ≈ ${label} = ${fmt(mu_max_eff, 3)} h⁻¹). Si D supera ese límite, la biomasa tenderá a cero.`;
     } else {
       message = `En continuo el sistema tiende a un estado estacionario donde μ = D. El sustrato residual depende de K_s y la cinética elegida.`;
     }
@@ -689,51 +693,7 @@ function renderTimeSeries(series) {
   }, PLOT_CONFIG);
 }
 
-// ── Chart 2 — Formation rates ─────────────────────────────────────────────────
-function renderRatePlot(series) {
-  const dPdtRange = computeAxisRange(series.dPdt, { includeZero: true, minPad: 0.05 });
-  const qpRange   = computeAxisRange(series.qp,   { includeZero: true, minPad: 0.02 });
-
-  Plotly.newPlot("rate-plot", [
-    {
-      x: series.t, y: series.dXdt,
-      name: "dX/dt", type: "scatter", mode: "lines",
-      line: { color: C.biomass,   width: 2.5 },
-    },
-    {
-      x: series.t, y: series.dSdt,
-      name: "dS/dt", type: "scatter", mode: "lines",
-      line: { color: C.substrate, width: 2.5 },
-    },
-    {
-      x: series.t, y: series.dPdt,
-      name: "dP/dt", type: "scatter", mode: "lines", yaxis: "y2",
-      line: { color: C.product,   width: 2.5, dash: "dash" },
-    },
-    {
-      x: series.t, y: series.qp,
-      name: "q<sub>p</sub>", type: "scatter", mode: "lines", yaxis: "y3",
-      line: { color: C.kinetics,  width: 2, dash: "dot" },
-    },
-  ], {
-    ...basePlotLayout(),
-    xaxis:  xAxisCfg(),
-    yaxis:  leftAxisCfg(
-      "dX/dt, dS/dt (g L<sup>−1</sup> h<sup>−1</sup>)", C.biomass,
-      { zeroline: true, zerolinecolor: "rgba(31,42,31,0.25)", zerolinewidth: 1.5 },
-    ),
-    yaxis2: rightAxisCfg(
-      "dP/dt (g L<sup>−1</sup> h<sup>−1</sup>)", C.product, 60,
-      { range: dPdtRange },
-    ),
-    yaxis3: rightAxisCfg(
-      "q<sub>p</sub> (g<sub>P</sub> g<sub>X</sub><sup>−1</sup> h<sup>−1</sup>)", C.kinetics, 128,
-      { range: qpRange },
-    ),
-  }, PLOT_CONFIG);
-}
-
-// ── Chart 3 — Phase portrait X vs S ──────────────────────────────────────────
+// ── Chart 2 — Phase portrait X vs S ──────────────────────────────────────────
 function renderPhasePlot(series) {
   const xRange = computeAxisRange(series.X, { includeZero: true, minPad: 0.1 });
   const sRange = computeAxisRange(series.S, { includeZero: true, minPad: 0.1 });
