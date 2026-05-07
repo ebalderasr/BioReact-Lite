@@ -88,7 +88,7 @@ function debounce(fn, delay) {
   };
 }
 
-const debouncedRun = debounce(runSimulation, 100);
+const debouncedRun = debounce(runSimulation, 400);
 
 function fmt(value, digits = 3, unit = "") {
   if (value === null || value === undefined || Number.isNaN(value)) {
@@ -821,21 +821,45 @@ function renderControlPlot(series, params) {
   }, PLOT_CONFIG);
 }
 
+const MAX_SIM_STEPS = 200_000;
+
 async function runSimulation() {
-  if (!isReady) {
+  if (!isReady) return;
+  const params = collectParams();
+
+  // Skip if any numeric field is in an intermediate state (user still typing)
+  for (const v of Object.values(params)) {
+    if (typeof v === "number" && !Number.isFinite(v)) return;
+  }
+
+  // Guard: too many steps would freeze the browser
+  const nSteps = Math.ceil(params.t_final / params.dt);
+  if (nSteps > MAX_SIM_STEPS) {
+    const minDt = (params.t_final / MAX_SIM_STEPS).toFixed(4);
+    const el = document.getElementById("insight-text");
+    if (el) {
+      el.textContent = `Δt = ${params.dt} h genera ${nSteps.toLocaleString()} pasos — demasiado para el navegador. Aumenta Δt (mínimo recomendado: ${minDt} h).`;
+    }
+    setRuntimeStatus("Pyodide listo", true);
     return;
   }
-  const params = collectParams();
+
   setRuntimeStatus("Ejecutando simulación...", false);
-  const raw = await pyodide.globals.get("run_simulation")(JSON.stringify(params));
-  const result = JSON.parse(raw);
-  updateMetrics(result.summary);
-  updateInsight(result.summary, params);
-  renderTimeSeries(result.series);
-  renderPhasePlot(result.series);
-  renderVolumePlot(result.series);
-  renderControlPlot(result.series, params);
-  renderStabilityLive(params);
+  try {
+    const raw = await pyodide.globals.get("run_simulation")(JSON.stringify(params));
+    const result = JSON.parse(raw);
+    updateMetrics(result.summary);
+    updateInsight(result.summary, params);
+    renderTimeSeries(result.series);
+    renderPhasePlot(result.series);
+    renderVolumePlot(result.series);
+    renderControlPlot(result.series, params);
+    renderStabilityLive(params);
+  } catch (err) {
+    console.error("Simulation error:", err);
+    const el = document.getElementById("insight-text");
+    if (el) el.textContent = "Error en la simulación. Verifica que todos los parámetros sean válidos.";
+  }
   setRuntimeStatus("Pyodide listo", true);
 }
 
@@ -904,14 +928,17 @@ function handleControlChange() {
 
 for (const id of controls) {
   const input = document.getElementById(id);
+  // Select all on focus so the user can overwrite the value immediately
+  input.addEventListener("focus", () => input.select());
   input.addEventListener("input", () => {
-    clampNumericInput(id);
+    // Do NOT clamp while typing — intermediate states like "-0." or "2." are valid
     if (id === "V_working" || id === "V_max") enforceVolumeConstraint();
     if (id === "control_min" || id === "control_max") syncControlBounds();
     syncOutputs();
     debouncedRun();
   });
   input.addEventListener("blur", () => {
+    // Clamp only when the user leaves the field
     clampNumericInput(id);
     if (id === "V_working" || id === "V_max") enforceVolumeConstraint();
     if (id === "control_min" || id === "control_max") syncControlBounds();
