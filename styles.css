@@ -1632,11 +1632,22 @@ a { color: inherit; }
   margin-bottom: 32px;
 }
 
-/* ── Sidebar ─────────────────────────────────────────────────── */
-.sidebar {
+/* ── Sidebar wrapper: sticky container for reactor + card ─────── */
+.sidebar-wrapper {
   position: sticky;
   top: calc(var(--hc-header-height) + 16px);
   max-height: calc(100vh - var(--hc-header-height) - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  align-self: start;
+}
+
+/* ── Sidebar card ────────────────────────────────────────────── */
+.sidebar {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   border-radius: var(--md-shape-extra-large);
@@ -1659,24 +1670,27 @@ a { color: inherit; }
   scrollbar-color: var(--md-outline-variant) transparent;
 }
 
-/* ── Mini reactor ───────────────────────────────────────────── */
-.sidebar-reactor {
+/* ── Reactor display: encima del recuadro ───────────────────── */
+.sidebar-reactor-display {
+  flex-shrink: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 8px;
+  padding: 0 8px;
 }
 
 .sidebar-reactor-fig {
   margin: 0;
-  flex-shrink: 0;
-  width: 82px;
+  width: 180px;
 }
 
 .sidebar-reactor-info {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 3px;
+  text-align: center;
   min-width: 0;
 }
 
@@ -1985,7 +1999,7 @@ a { color: inherit; }
   .app-layout {
     grid-template-columns: 1fr;
   }
-  .sidebar {
+  .sidebar-wrapper {
     position: static;
     max-height: none;
     overflow: visible;

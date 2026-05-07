@@ -47,14 +47,11 @@
       <!-- ══════════════════════════════════════
            SIDEBAR
            ══════════════════════════════════════ -->
-      <aside class="sidebar">
+      <div class="sidebar-wrapper">
 
-        <!-- ── Top: reactor + mode + primaries ── -->
-        <div class="sidebar-top">
-
-          <!-- Mini animated reactor + meta -->
-          <div class="sidebar-reactor">
-            <figure class="sidebar-reactor-fig" aria-label="Diagrama del modo de cultivo activo">
+        <!-- Reactor: prominente, encima del recuadro de interacción -->
+        <div class="sidebar-reactor-display">
+          <figure class="sidebar-reactor-fig" aria-label="Diagrama del modo de cultivo activo">
               <svg id="reactor-svg" class="mode-continuous" viewBox="0 0 260 185"
                    xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
                 <defs>
@@ -131,13 +128,18 @@
                 <text id="r-eq-text" x="130" y="178" text-anchor="middle" font-size="9.5" font-weight="600"
                       fill="#3a4a5a" font-family="IBM Plex Sans, sans-serif">Fin = Fout · D = F/V = cte.</text>
               </svg>
-            </figure>
-            <div class="sidebar-reactor-info">
-              <strong id="hero-model-name">Haldane / Andrews</strong>
-              <span id="hero-culture-name">Continuo (Chemostat)</span>
-              <span id="runtime-status" class="status-badge">Cargando...</span>
-            </div>
+          </figure>
+          <div class="sidebar-reactor-info">
+            <strong id="hero-model-name">Haldane / Andrews</strong>
+            <span id="hero-culture-name">Continuo (Chemostat)</span>
+            <span id="runtime-status" class="status-badge">Cargando...</span>
           </div>
+        </div>
+
+        <aside class="sidebar">
+
+        <!-- ── Top: mode + primaries ── -->
+        <div class="sidebar-top">
 
           <!-- Mode chips: segmented control for culture mode -->
           <div class="mode-chips" role="group" aria-label="Modo de cultivo">
@@ -400,7 +402,8 @@
           </div>
 
         </div><!-- /sidebar-body -->
-      </aside><!-- /sidebar -->
+        </aside><!-- /sidebar -->
+      </div><!-- /sidebar-wrapper -->
 
       <!-- ══════════════════════════════════════
            MAIN CONTENT

@@ -1401,13 +1401,6 @@ function syncControlAccordion() {
     const btn = acc.querySelector(".acc-header");
     if (btn) btn.setAttribute("aria-expanded", "false");
   }
-
-  // Auto-open when control becomes enabled for the first time
-  if (isEnabled && wasDisabled) {
-    acc.classList.add("open");
-    const btn = acc.querySelector(".acc-header");
-    if (btn) btn.setAttribute("aria-expanded", "true");
-  }
 }
 
 document.getElementById("culture_mode").addEventListener("input", syncControlAccordion);
