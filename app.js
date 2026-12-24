@@ -838,7 +838,7 @@ async function runSimulation() {
     const minDt = (params.t_final / MAX_SIM_STEPS).toFixed(4);
     const el = document.getElementById("insight-text");
     if (el) {
-      el.textContent = `Δt = ${params.dt} h genera ${nSteps.toLocaleString()} pasos — demasiado para el navegador. Aumenta Δt (mínimo recomendado: ${minDt} h).`;
+      el.textContent = `Δt = ${params.dt} h genera ${nSteps.toLocaleString()} pasos: demasiado para el navegador. Aumenta Δt (mínimo recomendado: ${minDt} h).`;
     }
     setRuntimeStatus("Pyodide listo", true);
     return;
@@ -1213,14 +1213,14 @@ function renderStabilityLive(params) {
 
   container.innerHTML = results.map((r) => {
     const olStatus = r.olStable
-      ? `<div class="stability-verdict stable">&#10003; Lazo abierto: estable — tr(A) = ${r.trA.toFixed(4)}, det(A) = ${r.detA.toFixed(4)}</div>`
-      : `<div class="stability-verdict unstable">&#9888; Lazo abierto: inestable — tr(A) = ${r.trA.toFixed(4)} &gt; 0 o det(A) = ${r.detA.toFixed(4)} ≤ 0</div>`;
+      ? `<div class="stability-verdict stable">&#10003; Lazo abierto: estable: tr(A) = ${r.trA.toFixed(4)}, det(A) = ${r.detA.toFixed(4)}</div>`
+      : `<div class="stability-verdict unstable">&#9888; Lazo abierto: inestable: tr(A) = ${r.trA.toFixed(4)} &gt; 0 o det(A) = ${r.detA.toFixed(4)} ≤ 0</div>`;
 
     let clSection = "";
     if (r.controlActive && r.proportionalClosedLoop) {
       const clStatus = r.clStable
         ? `<div class="stability-verdict stable">&#10003; Lazo cerrado: estable con K<sub>c</sub> = ${r.kc.toFixed(4)}</div>`
-        : `<div class="stability-verdict unstable">&#9888; Lazo cerrado: inestable con K<sub>c</sub> = ${r.kc.toFixed(4)} — se requiere K<sub>c</sub> &lt; ${r.kcCrit !== null ? r.kcCrit.toFixed(5) : "?"}</div>`;
+        : `<div class="stability-verdict unstable">&#9888; Lazo cerrado: inestable con K<sub>c</sub> = ${r.kc.toFixed(4)}: se requiere K<sub>c</sub> &lt; ${r.kcCrit !== null ? r.kcCrit.toFixed(5) : "?"}</div>`;
 
       let evSection = "";
       if (r.ev1 && r.ev2) {
@@ -1236,7 +1236,7 @@ function renderStabilityLive(params) {
 
       clSection = `
         <div style="margin-top:1rem;padding-top:0.8rem;border-top:1px solid var(--md-outline-variant)">
-          <div class="stability-item-label" style="margin-bottom:0.6rem">LAZO CERRADO — A<sub>cl</sub> = A + B·K con K<sub>c</sub> = ${r.kc.toFixed(4)}</div>
+          <div class="stability-item-label" style="margin-bottom:0.6rem">LAZO CERRADO: A<sub>cl</sub> = A + B·K con K<sub>c</sub> = ${r.kc.toFixed(4)}</div>
           <div class="rk-block" style="margin:0.4rem 0 0.6rem;font-size:0.82rem">
             A<sub>cl</sub> =
             [${r.acl11.toFixed(4)}, ${r.acl12.toFixed(4)}; ${r.acl21.toFixed(4)}, ${r.acl22.toFixed(4)}]

@@ -5,5 +5,7 @@
   "citation": "BioReact Lite: chemostat simulation and stability analysis",
   "mark": "assets/brand/bioreact-lite-mark.svg",
   "animation": "pending",
-  "license": ""
+  "license": "LICENSE",
+  "what": "Qué es",
+  "how": "Cómo funciona"
 }
