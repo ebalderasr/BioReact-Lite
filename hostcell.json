@@ -1,0 +1,10 @@
+{
+  "name": "BioReact Lite",
+  "subtitle": "Simulación de quimiostato",
+  "repo": "BioReact-Lite",
+  "citation": "BioReact Lite: chemostat simulation and stability analysis",
+  "mark": "",
+  "logo_html": "<span class=\"hc-logo-glyph\">BR</span>",
+  "animation": "pending",
+  "license": ""
+}

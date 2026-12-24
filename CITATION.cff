@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use it."
+type: software
+title: "BioReact Lite: chemostat simulation and stability analysis"
+authors:
+  - family-names: "Balderas Ramírez"
+    given-names: "Emiliano"
+repository-code: "https://github.com/ebalderasr/BioReact-Lite"
