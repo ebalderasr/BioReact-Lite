@@ -3,8 +3,7 @@
   "subtitle": "Simulación de quimiostato",
   "repo": "BioReact-Lite",
   "citation": "BioReact Lite: chemostat simulation and stability analysis",
-  "mark": "",
-  "logo_html": "<span class=\"hc-logo-glyph\">BR</span>",
+  "mark": "assets/brand/bioreact-lite-mark.svg",
   "animation": "pending",
   "license": ""
 }
